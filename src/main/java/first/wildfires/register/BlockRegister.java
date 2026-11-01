@@ -364,18 +364,20 @@ public class BlockRegister {
                                     first.wildfires.textile.crop.TextileCrop.dead(),
                                     first.wildfires.textile.crop.TextileClimateRanges.supplier(crop))));
 
-            // 野生：TFC 现成类
-            final net.minecraftforge.registries.RegistryObject<Block> wild =
-                    TextileRegister.register("wild_crop/" + name,
-                            () -> new first.wildfires.textile.crop.TextileWildDoubleCropBlock(
-                            first.wildfires.textile.crop.TextileCrop.wild()));
-            first.wildfires.textile.crop.TextileBlocks.WILD_CROPS.put(crop, wild);
-
-            // ★ 野生方块的 BlockItem —— 原模组有，缺了会导致世界加载失败
-            //   （Unidentified mapping from registry minecraft:item）
-            TextileItemRegister.register("wild_crop/" + name,
-                    () -> new net.minecraft.world.item.BlockItem(wild.get(),
-                            new net.minecraft.world.item.Item.Properties()));
+            // ★ 2026-10-31 停用 textile 的野生方块：改用 TFC 自带的 tfc:wild_crop/cotton|flax。
+            //   原因：textile 命名空间下从来没有 blockstates/ 和 models/block/（assets/textile 只有
+            //   lang 1 个 + textures 170 个），这些方块真生成出来是紫黑方块；而 TFC 那套有完整模型。
+            //   作物（crop/）和枯死（dead_crop/）仍保留 textile 命名空间。
+            //   ⚠ 已存在的存档里如果种过 textile:wild_crop/*，会变成未识别方块。
+            // 原代码（保留备查）：
+            // final net.minecraftforge.registries.RegistryObject<Block> wild =
+            //         TextileRegister.register("wild_crop/" + name,
+            //                 () -> new first.wildfires.textile.crop.TextileWildDoubleCropBlock(
+            //                 first.wildfires.textile.crop.TextileCrop.wild()));
+            // first.wildfires.textile.crop.TextileBlocks.WILD_CROPS.put(crop, wild);
+            // TextileItemRegister.register("wild_crop/" + name,
+            //         () -> new net.minecraft.world.item.BlockItem(wild.get(),
+            //                 new net.minecraft.world.item.Item.Properties()));
         }
     }
 
