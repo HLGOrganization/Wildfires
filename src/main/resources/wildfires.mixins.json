@@ -431,6 +431,8 @@
     "minecraft.ReturnCapsulePlayerRendererMixin",
     "minecraft.SpawnEggItemRendererMixin",
     "minecraft.StructureBiomeMixin",
+    // 悬停物品出圆形进度条 → 满 20 tick 打开群峦手册。这里把它改道去 Slate 任务页。
+    "tfc.TfcGuideBookHoldMixin",
     "sophisticatedsorter.ClientUtilsMixin",
     "tfc.ClimateScreenMixin",
     "tfc.ClientCalendarRateMixin",

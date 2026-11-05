@@ -232,6 +232,13 @@ dependencies {
     implementation fg.deobf("curse.maven:patchouli-306770:6164575")
     //jei
     implementation fg.deobf("curse.maven:jei-238222:7920915")
+    // slate-quests：任务书。只用到客户端入口 QuestsClient.open(chapter, quest)，
+    // 让 JEI 里对着铜矿按 Ctrl 跳任务页而不是手册（见 mixin/patchouli）。
+    // 这个模组不在任何公共 Maven 上，jar 从整合包 mods/ 拷进 local-mods（ASCII 名字）。
+    // compileOnly：运行时由整合包自己提供，不随本模组打包。
+    compileOnly fg.deobf("local.slate:slate-quests-forge-1.20.1:1.1.0")
+    // 客户端 GUI 要用，编译期就得能看见；运行期若缺失由 mixin 里的 try/catch 兜住。
+    compileOnly fg.deobf("local.slate:slate-core-forge-1.20.1:1.1.0")
     //legendarysurvivaloverhaul
     implementation fg.deobf("curse.maven:legendary-survival-overhaul-840254:6286507")
     //jade

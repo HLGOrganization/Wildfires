@@ -51,9 +51,14 @@ public final class DepositRecipes {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     private static final ResourceLocation SLUICE_ICON = ResourceLocation.fromNamespaceAndPath("tfc", "wood/sluice/oak");
-    private static final ResourceLocation PAN_ICON = ResourceLocation.fromNamespaceAndPath("tfc", "pan/filled");
     private static final ResourceLocation SLUICES_TAG = ResourceLocation.fromNamespaceAndPath("tfc", "sluices");
-    private static final ResourceLocation PAN_FILLED = ResourceLocation.fromNamespaceAndPath("tfc", "pan/filled");
+    /**
+     * 空淘金盘 —— <b>分类图标和催化剂都用它</b>，所以只留这一个常量。
+     *
+     * <p>满盘（{@code tfc:pan/filled}）不在这里：它是洗到一半的中间状态，本身不能再拿去淘，
+     * 所以既不当催化剂，也不当图标（老大 2026-11-05 指定）。
+     * 图标和催化剂指向同一个物品，才不会让人以为"这个分类是用满盘做的"。
+     */
     private static final ResourceLocation PAN_EMPTY = ResourceLocation.fromNamespaceAndPath("tfc", "pan/empty");
 
     private static List<DepositLootRecipe> sluicing = List.of();
@@ -70,7 +75,7 @@ public final class DepositRecipes {
                         icon(SLUICE_ICON), guiHelper, DepositRecipeCategory.rowsFor(sluicing)),
                 new DepositRecipeCategory(DepositRecipeCategory.PANNING,
                         Component.translatable("wildfires.jei.category.panning"),
-                        icon(PAN_ICON), guiHelper, DepositRecipeCategory.rowsFor(panning)));
+                        icon(PAN_EMPTY), guiHelper, DepositRecipeCategory.rowsFor(panning)));
     }
 
     public static void registerRecipes(IRecipeRegistration registration) {
@@ -88,7 +93,10 @@ public final class DepositRecipes {
         if (!sluices.isEmpty()) {
             registration.addRecipeCatalysts(DepositRecipeCategory.SLUICING, sluices.toArray(ItemLike[]::new));
         }
-        addCatalyst(registration, PAN_FILLED, DepositRecipeCategory.PANNING);
+        // ★ 只登记【空】淘金盘（tfc:pan/empty），不登记满的（tfc:pan/filled）。
+        //   满盘是洗到一半的中间状态，它自己不能再拿去淘，挂成催化剂会让人以为满盘还能用。
+        //   搜索满淘金盘时也不该跳出"它能淘出什么"这一整页配方。
+        //   （老大 2026-11-05 指定）
         addCatalyst(registration, PAN_EMPTY, DepositRecipeCategory.PANNING);
     }
 
