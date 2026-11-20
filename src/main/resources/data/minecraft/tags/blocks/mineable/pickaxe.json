@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "wildfires:die_casting_machine",
     "wildfires:granite_millstone",
     "wildfires:diorite_millstone",
     "wildfires:gabbro_millstone",

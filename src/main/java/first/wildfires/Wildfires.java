@@ -82,6 +82,7 @@ public class Wildfires {
 		SoundRegister.register(eventBus);
 		EntityRegister.register(eventBus);
 		WeavingRecipeRegister.register(eventBus);
+		DieCastingRegister.register(eventBus);
 		// Textile 作物方块实体（棉花/亚麻用）。放在 BlockRegister 之后，
 		// 因为它的 Builder.of(...) 需要引用已经注册好的作物方块。
 		first.wildfires.textile.crop.TextileBlockEntities.register(eventBus);

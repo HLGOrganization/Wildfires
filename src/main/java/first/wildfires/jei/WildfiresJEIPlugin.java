@@ -2,10 +2,12 @@ package first.wildfires.jei;
 
 import com.mojang.logging.LogUtils;
 import first.wildfires.Wildfires;
+import first.wildfires.kinetic.diecasting.DieCastingTableAccess;
 import first.wildfires.kinetic.loom.LoomBlockItem;
 import first.wildfires.kinetic.loom.recipe.WeavingRecipe;
 import first.wildfires.kinetic.loom.recipe.WeavingRecipeType;
 import first.wildfires.register.BlockRegister;
+import first.wildfires.register.DieCastingRegister;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -94,13 +96,16 @@ public class WildfiresJEIPlugin implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         IGuiHelper guiHelper = registration.getJeiHelpers().getGuiHelper();
-        registration.addRecipeCategories(new WeavingRecipeCategory(guiHelper));
+        registration.addRecipeCategories(new WeavingRecipeCategory(guiHelper), new DieCastingRecipeCategory(guiHelper));
         DepositRecipes.registerCategories(registration, guiHelper);
     }
 
     @Override
     public void registerRecipeCatalysts(@NotNull IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(BlockRegister.LoomControlBlock.get().asItem(), WeavingRecipeCategory.RECIPE_TYPE);
+        registration.addRecipeCatalyst(DieCastingRegister.BLOCK.get().asItem(), DieCastingRecipeCategory.RECIPE_TYPE);
+        BuiltInRegistries.ITEM.getOptional(DieCastingTableAccess.CASTING_TABLE)
+                .ifPresent(table -> registration.addRecipeCatalyst(table, DieCastingRecipeCategory.RECIPE_TYPE));
         DepositRecipes.registerCatalysts(registration);
     }
 
@@ -110,6 +115,8 @@ public class WildfiresJEIPlugin implements IModPlugin {
         if (level != null) {
             List<WeavingRecipe> recipes = level.getRecipeManager().getAllRecipesFor(WeavingRecipeType.INSTANCE);
             registration.addRecipes(WeavingRecipeCategory.RECIPE_TYPE, recipes);
+            registration.addRecipes(DieCastingRecipeCategory.RECIPE_TYPE,
+                    level.getRecipeManager().getAllRecipesFor(DieCastingRegister.RECIPE_TYPE.get()));
         }
         // Not tied to the level: the deposits come from TFC's synced registries and the loaded data packs.
         DepositRecipes.registerRecipes(registration);

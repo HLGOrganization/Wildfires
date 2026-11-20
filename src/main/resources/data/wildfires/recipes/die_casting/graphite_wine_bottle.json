@@ -1,0 +1,13 @@
+{
+  "type": "wildfires:die_casting",
+  "conditions": [
+    { "type": "forge:mod_loaded", "modid": "kubejs" },
+    { "type": "forge:item_exists", "item": "kubejs:graphite_wine_bottle_mold_half" },
+    { "type": "forge:item_exists", "item": "kaleidoscope_tavern:empty_bottle" }
+  ],
+  "upper_mold": { "item": "kubejs:graphite_wine_bottle_mold_half" },
+  "lower_mold": { "item": "kubejs:graphite_wine_bottle_mold_half" },
+  "fluid": { "fluid": "kubejs:molten_glass", "amount": 100 },
+  "result": { "item": "kaleidoscope_tavern:empty_bottle" },
+  "processing_time": 20
+}

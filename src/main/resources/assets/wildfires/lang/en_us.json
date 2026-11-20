@@ -1,4 +1,5 @@
 {
+  "block.wildfires.die_casting_machine": "Die Casting Machine",
   "itemGroup.wildfire_tab": "wildfire",
   "block.wildfires.unrestricted_charcoal_forge": "Charcoal Stove",
   "block.wildfires.crucible": "Corundum Crucible",
@@ -46,6 +47,11 @@
   "attribute.name.wildfires.waterproof": "Waterproof",
   "attribute.name.wildfires.rainproof": "Rainproof",
   "wildfires.jei.category.weaving": "Weaving",
+  "wildfires.jei.category.die_casting": "Die Casting",
+  "wildfires.jei.category.die_casting.upper_mold": "Upper mold",
+  "wildfires.jei.category.die_casting.lower_mold": "Lower mold",
+  "wildfires.jei.category.die_casting.reusable_mold": "Reusable mold",
+  "wildfires.jei.category.die_casting.time": "%s s",
   "wildfires.jei.drying_times": "8:00",
   "wildfires.ponder.loom.header": "织布机",
   "wildfires.ponder.loom.text_1": "这是一个织布机",

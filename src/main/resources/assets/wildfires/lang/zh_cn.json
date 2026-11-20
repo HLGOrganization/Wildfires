@@ -1,4 +1,5 @@
 {
+  "block.wildfires.die_casting_machine": "压铸机",
   "itemGroup.wildfire_tab": "野火",
   "block.wildfires.unrestricted_charcoal_forge": "木炭灶",
   "block.wildfires.crucible": "刚玉坩埚",
@@ -99,6 +100,11 @@
   "attribute.name.wildfires.waterproof": "防水",
   "attribute.name.wildfires.rainproof": "防雨",
   "wildfires.jei.category.weaving": "织布",
+  "wildfires.jei.category.die_casting": "压铸",
+  "wildfires.jei.category.die_casting.upper_mold": "上半模",
+  "wildfires.jei.category.die_casting.lower_mold": "下半模",
+  "wildfires.jei.category.die_casting.reusable_mold": "模具可重复使用",
+  "wildfires.jei.category.die_casting.time": "%s 秒",
   "wildfires.jei.drying_times": "8:00",
   "wildfires.ponder.loom.header": "织布机",
   "wildfires.ponder.loom.text_1": "这是一个织布机",
