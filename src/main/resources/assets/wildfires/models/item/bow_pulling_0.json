@@ -1,0 +1,6 @@
+{
+  "parent": "wildfires:item/bow",
+  "textures": {
+    "layer0": "wildfires:item/bow_pulling_0"
+  }
+}

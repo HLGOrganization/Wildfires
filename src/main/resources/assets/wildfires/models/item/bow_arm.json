@@ -1,0 +1,32 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "wildfires:item/bow_arm_raw"
+  },
+  "overrides": [
+    {
+      "predicate": { "wildfires:stage": 1 },
+      "model": "wildfires:item/bow_arm_soaked"
+    },
+    {
+      "predicate": { "wildfires:stage": 2 },
+      "model": "wildfires:item/bow_arm_dried"
+    },
+    {
+      "predicate": { "wildfires:stage": 3 },
+      "model": "wildfires:item/bow_arm_oiled"
+    },
+    {
+      "predicate": { "wildfires:stage": 4 },
+      "model": "wildfires:item/bow_arm_finished"
+    },
+    {
+      "predicate": { "wildfires:stage": 5 },
+      "model": "wildfires:item/bow_arm_burning"
+    },
+    {
+      "predicate": { "wildfires:stage": 6 },
+      "model": "wildfires:item/bow_arm_overburned"
+    }
+  ]
+}

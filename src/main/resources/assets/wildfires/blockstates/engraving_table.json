@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,part=single": {
+      "model": "wildfires:block/engraving_table"
+    },
+    "facing=north,part=right": {
+      "model": "wildfires:block/engraving_table_right"
+    },
+    "facing=north,part=left": {
+      "model": "wildfires:block/engraving_table_left"
+    },
+    "facing=east,part=single": {
+      "model": "wildfires:block/engraving_table",
+      "y": 90
+    },
+    "facing=east,part=right": {
+      "model": "wildfires:block/engraving_table_right",
+      "y": 90
+    },
+    "facing=east,part=left": {
+      "model": "wildfires:block/engraving_table_left",
+      "y": 90
+    },
+    "facing=south,part=single": {
+      "model": "wildfires:block/engraving_table",
+      "y": 180
+    },
+    "facing=south,part=right": {
+      "model": "wildfires:block/engraving_table_right",
+      "y": 180
+    },
+    "facing=south,part=left": {
+      "model": "wildfires:block/engraving_table_left",
+      "y": 180
+    },
+    "facing=west,part=single": {
+      "model": "wildfires:block/engraving_table",
+      "y": 270
+    },
+    "facing=west,part=right": {
+      "model": "wildfires:block/engraving_table_right",
+      "y": 270
+    },
+    "facing=west,part=left": {
+      "model": "wildfires:block/engraving_table_left",
+      "y": 270
+    }
+  }
+}

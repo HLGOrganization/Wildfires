@@ -1,0 +1,24 @@
+{
+  "type": "firmalife:drying",
+  "ingredient": {
+    "type": "forge:difference",
+    "base": {
+      "item": "wildfires:bow_arm"
+    },
+    "subtracted": [
+      {
+        "type": "forge:partial_nbt",
+        "item": "wildfires:bow_arm",
+        "nbt": "{BowStage:\"DRIED\"}"
+      },
+      {
+        "type": "forge:partial_nbt",
+        "item": "wildfires:bow_arm",
+        "nbt": "{BowBurning:1b}"
+      }
+    ]
+  },
+  "result": {
+    "item": "wildfires:bow_arm"
+  }
+}

@@ -1,6 +1,9 @@
 package first.wildfires.event.forgeEvent;
 
 import first.wildfires.Wildfires;
+import first.wildfires.bow.BowArmModels;
+import first.wildfires.bow.BowStats;
+import first.wildfires.bow.WoodenCogBowItem;
 import first.wildfires.client.renderer.entity.DumbbellRenderer;
 import first.wildfires.client.renderer.entity.ReplacedBearRenderer;
 import first.wildfires.client.spell.GalaxyHymnStarlinkParticle;
@@ -12,6 +15,7 @@ import first.wildfires.client.spell.GalaxyHymnNebulaShader;
 import first.wildfires.client.spell.GalaxyHymnProjectileRenderer;
 import first.wildfires.client.spell.GalaxyHymnSpaceWindowShader;
 import first.wildfires.compats.irons_spellbooks.GalaxyHymnRegister;
+import first.wildfires.register.BowRegister;
 import first.wildfires.register.EntityRegister;
 import first.wildfires.register.ItemRegister;
 import net.dries007.tfc.common.entities.TFCEntities;
@@ -42,6 +46,18 @@ public final class ClientModEvent {
                 (ClampedItemPropertyFunction) ItemProperties.getProperty(Items.COMPASS,
                         ResourceLocation.fromNamespaceAndPath("minecraft", "angle"))
         ));
+        event.enqueueWork(() -> {
+            BowArmModels.register(BowRegister.BOW_ARM);
+            var bow = BowRegister.BOW.get();
+            ItemProperties.register(bow, ResourceLocation.fromNamespaceAndPath("minecraft", "pulling"),
+                    (stack, level, entity, seed) -> entity != null && entity.isUsingItem()
+                            && entity.getUseItem() == stack ? 1.0F : 0.0F);
+            ItemProperties.register(bow, ResourceLocation.fromNamespaceAndPath("minecraft", "pull"),
+                    (stack, level, entity, seed) -> entity != null && entity.getUseItem() == stack
+                            ? BowStats.drawProgress(stack.getUseDuration() - entity.getUseItemRemainingTicks(),
+                                    WoodenCogBowItem.getFullDrawTicks(stack))
+                            : 0.0F);
+        });
     }
 
     @SubscribeEvent

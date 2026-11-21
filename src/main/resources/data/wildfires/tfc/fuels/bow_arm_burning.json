@@ -1,0 +1,10 @@
+{
+  "ingredient": {
+    "type": "forge:partial_nbt",
+    "item": "wildfires:bow_arm",
+    "nbt": "{BowBurning:1b}"
+  },
+  "duration": 600,
+  "temperature": 600,
+  "purity": 0.5
+}

@@ -70,7 +70,13 @@ public class Wildfires {
 		NetworkPacketRegister.register();
 		CreativeModeTabRegister.register(eventBus);
 		ItemRegister.register(eventBus);
+		// 弓全套（弓臂 / 弓弦 / 成品弓 + 烤过头 / 烧毁两档）。
+		// 2026-11-17 从 woodencog 整体迁来，老大要求弓箭相关全部归野火核心。
+		BowRegister.register(eventBus);
+		first.wildfires.bow.BowRecipeSerializers.register(eventBus);
+		first.wildfires.bow.BowBendNetworking.register();
 		SolderingRegister.register(eventBus);
+		first.wildfires.engraving.EngravingRegister.register(eventBus);
 		// The soldering station's menu and page bridge only make sense with ApricityUI installed.
 		// Guarding the binding scan here also keeps the AUI menu class off a pack without it.
 		if (ModList.get().isLoaded("apricityui")) {
