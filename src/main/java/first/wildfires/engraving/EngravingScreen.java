@@ -46,7 +46,7 @@ public final class EngravingScreen extends AbstractContainerScreen<EngravingMenu
     private static final int RESULT_CENTER_X = 123;
     private static final int RESULT_TEXT_Y = 13;
     private static final int RESULT_TEXT_WIDTH = 62;
-    private static final Rect ENGRAVE_BUTTON = new Rect(101, 89, 42, 16);
+    private static final Rect ENGRAVE_BUTTON = new Rect(102, 89, 42, 16);
     private static final Rect CHISEL_SLOT = new Rect(EngravingLayout.CHISEL_X, EngravingLayout.CHISEL_Y, 16, 16);
     private static final Rect EXPERIENCE_BAR = new Rect(84, 35, 77, 6);
     private static final Rect INPUT_SLOT = new Rect(EngravingLayout.INPUT_X, EngravingLayout.INPUT_Y, 16, 16);
@@ -120,7 +120,7 @@ public final class EngravingScreen extends AbstractContainerScreen<EngravingMenu
             }
         }
         renderTooltip(graphics, mouseX, mouseY);
-        List<Component> help = helpAt(x, y, powderSlot);
+        List<Component> help = helpAt(x, y);
         if (!help.isEmpty()) {
             graphics.renderComponentTooltip(font, help, mouseX, mouseY);
         }
@@ -378,7 +378,7 @@ public final class EngravingScreen extends AbstractContainerScreen<EngravingMenu
         graphics.renderComponentTooltip(font, help, mouseX, mouseY);
     }
 
-    private List<Component> helpAt(int x, int y, int powderSlot) {
+    private List<Component> helpAt(int x, int y) {
         int index = spellAt(x, y, choices);
         if (index != NO_ACTION && !choices.canSelect(SPELLS[index].bit())) {
             String key = choices.selected() == 0 ? "wildfires.engraving.no_spell_recipe" : "wildfires.engraving.conflict";
@@ -393,9 +393,6 @@ public final class EngravingScreen extends AbstractContainerScreen<EngravingMenu
         if (CHISEL_SLOT.contains(x, y) && !menu.hasChisel()) {
             return List.of(Component.translatable("wildfires.engraving.chisel", EngravingMenu.CHISEL_WEAR));
         }
-        if (powderSlot >= 0 && menu.powderStack(powderSlot).isEmpty()) {
-            return List.of(Component.translatable("wildfires.engraving.powder"));
-        }
         if (ENGRAVE_BUTTON.contains(x, y)) {
             return engravingHelp();
         }
@@ -405,8 +402,9 @@ public final class EngravingScreen extends AbstractContainerScreen<EngravingMenu
     private List<Component> engravingHelp() {
         int cost = EngravingMenu.experienceCost(choices.selected());
         if (cost == 0) {
-            return List.of(Component.translatable(choices.visibleSpells().isEmpty()
-                    ? "wildfires.engraving.powder" : "wildfires.engraving.choose_spells"));
+            return choices.visibleSpells().isEmpty()
+                    ? List.of()
+                    : List.of(Component.translatable("wildfires.engraving.choose_spells"));
         }
         List<Component> help = new ArrayList<>();
         EngravingRecipes.Match match = activeResult(choices);

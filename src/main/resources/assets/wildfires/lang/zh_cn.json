@@ -373,8 +373,6 @@
   ,"ui.wildfires.galaxy_hymn.delay": "最早追踪：%s 秒（末轮稳定后）"
   ,"death.attack.wildfires.galaxy_hymn": "%1$s 化作了散落的星光"
   ,"death.attack.wildfires.galaxy_hymn.player": "%1$s 被 %2$s 化作了散落的星光"
-  ,"block.wildfires.wild_brown_mushroom": "野生棕蘑菇"
-  ,"block.wildfires.wild_red_mushroom": "野生红蘑菇"
   ,"block.wildfires.wild_fluorescyst_shroom": "野生荧泡菌"
   ,"block.wildfires.sinew": "筋腱"
   ,"block.wildfires.dried_sinew": "风干的筋腱",
@@ -546,7 +544,6 @@
   "wildfires.engraving.cycle": "右键切换识别出的附魔",
   "wildfires.engraving.choose_spells": "选择一组可以组成附魔的魔咒",
   "wildfires.engraving.chisel": "放入凿子，每次雕刻消耗 %s 点耐久",
-  "wildfires.engraving.powder": "放入宝石粉末来显示对应魔咒，每个已选魔咒消耗 1 份对应粉末",
   "wildfires.engraving.need_powder": "宝石粉末不足，每个已选魔咒需要 1 份对应粉末",
   "wildfires.engraving.consume_powder": "消耗 %s ×%s",
   "wildfires.engraving.cost": "消耗 %s 点经验",

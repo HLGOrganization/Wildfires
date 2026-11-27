@@ -283,12 +283,6 @@ public class BlockRegister {
     public static final RegistryObject<SlabBlock> GrassSlab = Register.register("grass_slab",
             () -> new SlabBlock(BlockBehaviour.Properties.copy(Blocks.GRASS_BLOCK)));
 
-    public static final RegistryObject<WildMushroomBlock> WildBrownMushroom = Register.register(
-            "wild_brown_mushroom", () -> new WildMushroomBlock(BlockBehaviour.Properties.copy(Blocks.BROWN_MUSHROOM)));
-
-    public static final RegistryObject<WildMushroomBlock> WildRedMushroom = Register.register(
-            "wild_red_mushroom", () -> new WildMushroomBlock(BlockBehaviour.Properties.copy(Blocks.RED_MUSHROOM)));
-
     public static final RegistryObject<WildMushroomBlock> WildFluorescystShroom = Register.register(
             "wild_fluorescyst_shroom", () -> new WildMushroomBlock(
                     BlockBehaviour.Properties.copy(Blocks.BROWN_MUSHROOM).lightLevel(state -> 5)));
