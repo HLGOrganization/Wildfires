@@ -14,6 +14,8 @@ import java.util.Map;
 import static first.wildfires.engraving.EngravingRecipes.Spell.*;
 
 final class EngravingRecipes {
+    private static final int ORDINARY_POWDER_MAX_LEVEL = 1;
+
     enum Spell {
         WARD("ward"), EVADE("evade"), FIRE("ignis"), AGILITY("agilis"), BLAST("fragor"),
         ARROW("sagitta"), IMPACT("ictus"), PIERCE("terebra"), EDGE("acutus"), BANE("ultor"),
@@ -107,7 +109,8 @@ final class EngravingRecipes {
                 continue;
             }
             int level = existing.getOrDefault(enchantment, 0) + 1;
-            if (level > enchantment.getMaxLevel() || existing.keySet().stream().anyMatch(other ->
+            int maxLevel = Math.min(ORDINARY_POWDER_MAX_LEVEL, enchantment.getMaxLevel());
+            if (level > maxLevel || existing.keySet().stream().anyMatch(other ->
                     other != enchantment && !enchantment.isCompatibleWith(other))) {
                 continue;
             }

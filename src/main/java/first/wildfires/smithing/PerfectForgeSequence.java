@@ -6,6 +6,7 @@ import net.dries007.tfc.common.blockentities.AnvilBlockEntity;
 import net.dries007.tfc.common.capabilities.forge.ForgeStep;
 import net.dries007.tfc.common.capabilities.forge.Forging;
 import net.dries007.tfc.common.capabilities.forge.ForgingCapability;
+import net.dries007.tfc.common.container.AnvilContainer;
 import net.dries007.tfc.common.recipes.AnvilRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -90,14 +91,15 @@ public final class PerfectForgeSequence {
      */
     static boolean start(ServerPlayer player, AnvilBlockEntity anvil, AnvilRecipe recipe, int alreadyStruck,
                          List<ForgeStep> strikes) {
-        if (!(anvil.getLevel() instanceof ServerLevel level) || strikes.isEmpty()) {
+        if (!(anvil.getLevel() instanceof ServerLevel level) || strikes.isEmpty()
+                || !(player.containerMenu instanceof AnvilContainer menu) || menu.getBlockEntity() != anvil) {
             return false;
         }
         AnvilKey key = new AnvilKey(level.dimension(), anvil.getBlockPos().immutable());
         if (PENDING.containsKey(key)) {
             return false;
         }
-        PENDING.put(key, new Pending(player.getUUID(), recipe.getId(), alreadyStruck, strikes));
+        PENDING.put(key, new Pending(player.getUUID(), menu, recipe.getId(), alreadyStruck, strikes));
         return true;
     }
 
@@ -144,6 +146,7 @@ public final class PerfectForgeSequence {
     private static final class Pending {
 
         private final UUID playerId;
+        private final AnvilContainer menu;
         private final ResourceLocation recipeId;
         /** How many blows the piece had already taken when this run was started. */
         private final int before;
@@ -153,8 +156,9 @@ public final class PerfectForgeSequence {
         /** How many blows this run has struck: also the index of the next one. */
         private int struck;
 
-        private Pending(UUID playerId, ResourceLocation recipeId, int before, List<ForgeStep> strikes) {
+        private Pending(UUID playerId, AnvilContainer menu, ResourceLocation recipeId, int before, List<ForgeStep> strikes) {
             this.playerId = playerId;
+            this.menu = menu;
             this.recipeId = recipeId;
             this.before = before;
             this.strikes = List.copyOf(strikes);
@@ -177,10 +181,11 @@ public final class PerfectForgeSequence {
                 // The world or the smith is gone; there is nobody left to forge for.
                 return true;
             }
-            if (!level.isLoaded(key.pos())) {
+            if (player.containerMenu != menu || player.level() != level || !level.isLoaded(key.pos())) {
                 return true;
             }
-            if (!(level.getBlockEntity(key.pos()) instanceof AnvilBlockEntity anvil)) {
+            if (!(level.getBlockEntity(key.pos()) instanceof AnvilBlockEntity anvil)
+                    || menu.getBlockEntity() != anvil || !menu.stillValid(player)) {
                 // Broken, replaced, or simply no longer an anvil.
                 return true;
             }

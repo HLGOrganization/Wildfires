@@ -1,4 +1,10 @@
 {
+  "key.categories.wildfires": "Wildfires",
+  "key.wildfires.ground_sleep": "Sleep on the ground (hold)",
+  "block.wildfires.leaf_bed": "Leaf Bed",
+  "block.wildfires.hide_bedroll": "Hide Bedroll",
+  "effect.wildfires.rested": "Well Rested",
+  "message.wildfires.leaf_bed.needs_rugs": "Find two adjacent canvas rugs on solid ground.",
   "block.wildfires.die_casting_machine": "Die Casting Machine",
   "itemGroup.wildfire_tab": "wildfire",
   "block.wildfires.unrestricted_charcoal_forge": "Charcoal Stove",

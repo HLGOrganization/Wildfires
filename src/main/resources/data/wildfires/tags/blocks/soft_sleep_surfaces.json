@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:wool",
+    "#minecraft:wool_carpets",
+    { "id": "farmersdelight:canvas_rug", "required": false }
+  ]
+}

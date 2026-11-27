@@ -1,4 +1,10 @@
 {
+  "key.categories.wildfires": "野火",
+  "key.wildfires.ground_sleep": "原地睡觉（长按）",
+  "block.wildfires.leaf_bed": "树叶床",
+  "block.wildfires.hide_bedroll": "兽皮卷铺盖",
+  "effect.wildfires.rested": "精力充沛",
+  "message.wildfires.leaf_bed.needs_rugs": "需要两块横向相连的帆布地毯，且下方要有支撑。",
   "block.wildfires.die_casting_machine": "压铸机",
   "itemGroup.wildfire_tab": "野火",
   "block.wildfires.unrestricted_charcoal_forge": "木炭灶",

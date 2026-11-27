@@ -77,6 +77,7 @@ public class Wildfires {
 		first.wildfires.bow.BowBendNetworking.register();
 		SolderingRegister.register(eventBus);
 		first.wildfires.engraving.EngravingRegister.register(eventBus);
+		first.wildfires.camping.CampBeds.register(eventBus);
 		// The soldering station's menu and page bridge only make sense with ApricityUI installed.
 		// Guarding the binding scan here also keeps the AUI menu class off a pack without it.
 		if (ModList.get().isLoaded("apricityui")) {
