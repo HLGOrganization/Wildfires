@@ -38,7 +38,7 @@ public final class DieCastingMachineBlock extends KineticBlock
 
     @Override
     public boolean hasShaftTowards(LevelReader level, BlockPos pos, BlockState state, Direction face) {
-        return face == Direction.UP;
+        return false;
     }
 
     @Override

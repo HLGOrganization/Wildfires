@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:glass_bottle",
+    "tfc:empty_jar",
+    "tfc:lamp_glass",
+    {
+      "id": "kaleidoscope_tavern:empty_bottle",
+      "required": false
+    }
+  ]
+}

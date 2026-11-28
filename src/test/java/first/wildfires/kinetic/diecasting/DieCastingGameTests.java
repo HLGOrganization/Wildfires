@@ -15,6 +15,7 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.event.server.ServerStartingEvent;
@@ -40,10 +41,12 @@ public final class DieCastingGameTests {
     private static final ResourceLocation TEST_RECIPE = ResourceLocation.fromNamespaceAndPath("wildfires", "gametest/die_casting");
     private static final ResourceLocation PRESS = ResourceLocation.fromNamespaceAndPath("wildfires", "die_casting_machine");
     private static final ResourceLocation CREATIVE_MOTOR = ResourceLocation.fromNamespaceAndPath("create", "creative_motor");
+    private static final ResourceLocation COGWHEEL = ResourceLocation.fromNamespaceAndPath("create", "cogwheel");
     private static final BlockPos TABLE = new BlockPos(1, 1, 1);
     private static final BlockPos GAP = TABLE.above();
     private static final BlockPos MACHINE = GAP.above();
-    private static final BlockPos MOTOR = MACHINE.above();
+    private static final BlockPos GEAR = MACHINE.east();
+    private static final BlockPos MOTOR = GEAR.above();
     private static final int AMOUNT = 100;
     private static final int CAST_TIME = 20;
     private static final int WAIT = CAST_TIME + 4;
@@ -184,6 +187,8 @@ public final class DieCastingGameTests {
     }
 
     private static void powerOn(GameTestHelper helper) {
+        helper.setBlock(GEAR, requireBlock(COGWHEEL).defaultBlockState()
+                .setValue(BlockStateProperties.AXIS, Direction.Axis.Y));
         helper.setBlock(MOTOR, requireBlock(CREATIVE_MOTOR).defaultBlockState()
                 .setValue(DirectionalKineticBlock.FACING, Direction.DOWN));
     }
@@ -202,7 +207,7 @@ public final class DieCastingGameTests {
         }
 
         void assertPowered(GameTestHelper helper) {
-            helper.assertTrue(machine.getSpeed() != 0, "Creative motor did not power the press shaft");
+            helper.assertTrue(machine.getSpeed() != 0, "Creative motor did not power the press through its side cogwheel");
         }
 
         void assertUnchanged(GameTestHelper helper, int amount) {

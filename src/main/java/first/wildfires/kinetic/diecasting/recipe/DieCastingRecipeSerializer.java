@@ -34,7 +34,12 @@ public final class DieCastingRecipeSerializer implements RecipeSerializer<DieCas
                 throw new JsonSyntaxException("result.count cannot exceed 127");
             }
             ItemStack result = CraftingHelper.getItemStack(resultJson, true, true);
-            return new DieCastingRecipe(id, upper, lower, fluid, result, readPositiveInt(json, "processing_time"));
+            JsonElement vacuum = json.get("requires_vacuum");
+            if (vacuum != null && (!vacuum.isJsonPrimitive() || !vacuum.getAsJsonPrimitive().isBoolean())) {
+                throw new JsonSyntaxException("Expected a boolean for requires_vacuum");
+            }
+            return new DieCastingRecipe(id, upper, lower, fluid, result, readPositiveInt(json, "processing_time"),
+                    vacuum != null && vacuum.getAsBoolean());
         } catch (JsonParseException | IllegalArgumentException e) {
             throw new JsonSyntaxException("Invalid die casting recipe " + id + ": " + e.getMessage(), e);
         }
@@ -48,8 +53,9 @@ public final class DieCastingRecipeSerializer implements RecipeSerializer<DieCas
         CompoundTag resultTag = buffer.readNbt();
         ItemStack result = resultTag == null ? ItemStack.EMPTY : ItemStack.of(resultTag);
         int time = buffer.readVarInt();
+        boolean requiresVacuum = buffer.readBoolean();
         try {
-            return new DieCastingRecipe(id, upper, lower, fluid, result, time);
+            return new DieCastingRecipe(id, upper, lower, fluid, result, time, requiresVacuum);
         } catch (IllegalArgumentException e) {
             throw new DecoderException("Invalid die casting recipe " + id, e);
         }
@@ -63,6 +69,7 @@ public final class DieCastingRecipeSerializer implements RecipeSerializer<DieCas
         // The full stack tag keeps recipe NBT, even for items that omit it from inventory sync.
         buffer.writeNbt(recipe.createResult().save(new CompoundTag()));
         buffer.writeVarInt(recipe.processingTime());
+        buffer.writeBoolean(recipe.requiresVacuum());
     }
 
     private static int readPositiveInt(JsonObject json, String key) {

@@ -3,6 +3,7 @@ package first.wildfires.camping;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -141,6 +142,16 @@ public final class CampBedBlock extends BedBlock {
                 player.displayClientMessage(Component.translatable("block.minecraft.bed.not_valid"), true);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (!leafBed && !player.isShiftKeyDown() && player instanceof ServerPlayer serverPlayer) {
+            BlockPos head = state.getValue(PART) == BedPart.HEAD ? pos : pos.relative(state.getValue(FACING));
+            BlockState headState = level.getBlockState(head);
+            boolean daytime = level.isDay();
+            if (headState.is(this) && headState.getValue(PART) == BedPart.HEAD
+                    && CampBedSpawns.bindNearestFire(serverPlayer, head, false, !daytime) && daytime) {
+                serverPlayer.displayClientMessage(Component.translatable("block.minecraft.set_spawn"), true);
+                return InteractionResult.CONSUME;
+            }
         }
         return super.use(state, level, pos, player, hand, hit);
     }

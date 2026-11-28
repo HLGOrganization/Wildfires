@@ -2,14 +2,16 @@ package first.wildfires.jei;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.compat.jei.category.CreateRecipeCategory;
 import com.simibubi.create.compat.jei.category.animations.AnimatedKinetics;
 import com.simibubi.create.foundation.gui.AllGuiTextures;
 import first.wildfires.Wildfires;
+import first.wildfires.kinetic.diecasting.DieCastingMachineBlockEntity;
+import first.wildfires.kinetic.diecasting.DieCastingMachineRenderer;
 import first.wildfires.kinetic.diecasting.DieCastingTableAccess;
 import first.wildfires.kinetic.diecasting.recipe.DieCastingRecipe;
 import first.wildfires.register.DieCastingRegister;
+import first.wildfires.register.PartialModelRegister;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -25,6 +27,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -92,6 +95,12 @@ final class DieCastingRecipeCategory implements IRecipeCategory<DieCastingRecipe
             fluidSlot.addFluidStack(fluid.getFluid(), amount, fluid.getTag());
         }
 
+        if (recipe.requiresVacuum()) {
+            BuiltInRegistries.BLOCK.getOptional(DieCastingMachineBlockEntity.VACUUM_PUMP).ifPresent(pump ->
+                    addSlot(builder, RecipeIngredientRole.CATALYST, 140, 13).addItemStack(new ItemStack(pump))
+                            .addTooltipCallback((slot, tooltip) -> tooltip.add(
+                                    Component.translatable(TITLE + ".vacuum_requirement").withStyle(ChatFormatting.GRAY))));
+        }
         addSlot(builder, RecipeIngredientRole.OUTPUT, 140, ARROW_Y - 3).addItemStack(recipe.createResult());
     }
 
@@ -117,6 +126,11 @@ final class DieCastingRecipeCategory implements IRecipeCategory<DieCastingRecipe
         int timeX = ARROW_X + (arrow.getWidth() - font.width(duration)) / 2;
         graphics.drawString(font, duration, timeX, ARROW_Y - 13, TEXT_COLOR, false);
 
+        if (recipe.requiresVacuum()) {
+            Component vacuum = Component.translatable(TITLE + ".vacuum");
+            int vacuumX = ARROW_X + (arrow.getWidth() - font.width(vacuum)) / 2;
+            graphics.drawString(font, vacuum, vacuumX, ARROW_Y - 25, TEXT_COLOR, false);
+        }
         drawMachine(graphics);
         if (castingTable != null) {
             AllGuiTextures shadow = AllGuiTextures.JEI_SHADOW;
@@ -135,29 +149,16 @@ final class DieCastingRecipeCategory implements IRecipeCategory<DieCastingRecipe
         positionBlock(poses, 26);
         float angle = AnimatedKinetics.getCurrentAngle();
         AnimatedKinetics.defaultBlockElement(machine).scale(MODEL_SCALE).render(graphics);
-        AnimatedKinetics.defaultBlockElement(AllPartialModels.SHAFTLESS_COGWHEEL)
+        AnimatedKinetics.defaultBlockElement(PartialModelRegister.DieCastingCogwheel)
                 .rotateBlock(0, angle, 0).scale(MODEL_SCALE).render(graphics);
-        poses.pushPose();
-        float half = MODEL_SCALE / 2;
-        poses.translate(half, 0, half);
-        poses.mulPose(Axis.YP.rotationDegrees(angle));
-        poses.translate(-half, 0, -half);
-        AnimatedKinetics.defaultBlockElement(AllPartialModels.SHAFT_HALF)
-                .rotateBlock(-90, 0, 0).atLocal(0, -0.45, 0).scale(MODEL_SCALE).render(graphics);
-        poses.popPose();
 
-        // Fit the mixer rod into the housing at the press's resting position.
-        float poleBase = 7.0F / 16.0F;
-        float poleEnd = 0.5F;
         poses.pushPose();
-        poses.translate(0, -poleEnd * MODEL_SCALE, 0);
-        poses.scale(1, (0.875F - poleEnd) / (2.0F - poleBase), 1);
-        poses.translate(0, poleBase * MODEL_SCALE, 0);
-        AnimatedKinetics.defaultBlockElement(AllPartialModels.MECHANICAL_MIXER_POLE)
+        poses.translate(0, DieCastingMachineRenderer.POLE_BASE_Y * MODEL_SCALE, 0);
+        AnimatedKinetics.defaultBlockElement(PartialModelRegister.DieCastingPole)
                 .scale(MODEL_SCALE).render(graphics);
         poses.popPose();
-        AnimatedKinetics.defaultBlockElement(AllPartialModels.MECHANICAL_MIXER_HEAD)
-                .atLocal(0, poleBase - poleEnd, 0).scale(MODEL_SCALE).render(graphics);
+        AnimatedKinetics.defaultBlockElement(PartialModelRegister.DieCastingHead)
+                .atLocal(0, DieCastingMachineRenderer.HEAD_ATTACHMENT_Y, 0).scale(MODEL_SCALE).render(graphics);
         poses.popPose();
     }
 

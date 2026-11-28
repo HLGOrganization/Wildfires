@@ -1,0 +1,186 @@
+{
+  "render_type": "minecraft:cutout",
+  "format_version": "26.3",
+  "credit": "Made with Blockbench",
+  "parent": "block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "6": "wildfires:block/die_casting_machine/waterwheel_metal",
+    "mechanical_die_casting_pole": "wildfires:block/die_casting_machine/mechanical_die_casting_pole"
+  },
+  "elements": [
+    {
+      "name": "polebase",
+      "from": [
+        5,
+        7,
+        5
+      ],
+      "to": [
+        11,
+        9,
+        11
+      ],
+      "shade_direction_override": "up",
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          9,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            10,
+            6,
+            16,
+            8
+          ],
+          "texture": "#6"
+        },
+        "east": {
+          "uv": [
+            10,
+            6,
+            16,
+            8
+          ],
+          "texture": "#6"
+        },
+        "south": {
+          "uv": [
+            10,
+            6,
+            16,
+            8
+          ],
+          "texture": "#6"
+        },
+        "west": {
+          "uv": [
+            10,
+            6,
+            16,
+            8
+          ],
+          "texture": "#6"
+        },
+        "up": {
+          "uv": [
+            10,
+            0,
+            16,
+            6
+          ],
+          "texture": "#6"
+        },
+        "down": {
+          "uv": [
+            10,
+            0,
+            16,
+            6
+          ],
+          "texture": "#6"
+        }
+      }
+    },
+    {
+      "name": "Pole1Side",
+      "from": [
+        5,
+        9,
+        5
+      ],
+      "to": [
+        11,
+        19,
+        11
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8,
+          16,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            6,
+            7,
+            16
+          ],
+          "texture": "#mechanical_die_casting_pole"
+        },
+        "east": {
+          "uv": [
+            1,
+            6,
+            7,
+            16
+          ],
+          "texture": "#mechanical_die_casting_pole"
+        },
+        "south": {
+          "uv": [
+            1,
+            6,
+            7,
+            16
+          ],
+          "texture": "#mechanical_die_casting_pole"
+        },
+        "west": {
+          "uv": [
+            1,
+            6,
+            7,
+            16
+          ],
+          "texture": "#mechanical_die_casting_pole"
+        },
+        "up": {
+          "uv": [
+            10,
+            0,
+            16,
+            6
+          ],
+          "texture": "#6"
+        },
+        "down": {
+          "uv": [
+            20,
+            0,
+            32,
+            2
+          ],
+          "texture": "#mechanical_die_casting_pole"
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "mechanical_die_casting_head",
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "scope": 0,
+      "color": 0,
+      "children": [
+        0,
+        1
+      ]
+    }
+  ]
+}

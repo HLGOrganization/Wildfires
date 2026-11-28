@@ -9,5 +9,5 @@
   "lower_mold": { "item": "kubejs:graphite_jar_mold_half" },
   "fluid": { "fluid": "kubejs:molten_glass", "amount": 100 },
   "result": { "item": "tfc:empty_jar" },
-  "processing_time": 20
+  "processing_time": 60
 }

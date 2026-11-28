@@ -22,9 +22,10 @@ public final class DieCastingRecipe implements Recipe<Container> {
     private final FluidIngredient fluid;
     private final ItemStack result;
     private final int processingTime;
+    private final boolean requiresVacuum;
 
     public DieCastingRecipe(ResourceLocation id, Ingredient upperMold, Ingredient lowerMold,
-                            FluidIngredient fluid, ItemStack result, int processingTime) {
+                            FluidIngredient fluid, ItemStack result, int processingTime, boolean requiresVacuum) {
         this.id = Objects.requireNonNull(id, "id");
         if (upperMold == null || upperMold.isEmpty() || lowerMold == null || lowerMold.isEmpty()) {
             throw new IllegalArgumentException("Both mold ingredients must be nonempty");
@@ -43,6 +44,7 @@ public final class DieCastingRecipe implements Recipe<Container> {
         this.fluid = fluid;
         this.result = result.copy();
         this.processingTime = processingTime;
+        this.requiresVacuum = requiresVacuum;
     }
 
     public boolean matchesUpperMold(ItemStack upper) {
@@ -67,6 +69,10 @@ public final class DieCastingRecipe implements Recipe<Container> {
 
     public int processingTime() {
         return processingTime;
+    }
+
+    public boolean requiresVacuum() {
+        return requiresVacuum;
     }
 
     public ItemStack createResult() {

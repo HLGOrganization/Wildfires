@@ -10,6 +10,9 @@ public class PartialModelRegister {
             EmptySpool = path("block/loom/empty_spool"),
             Spool = path("block/loom/spool"),
             Fabric = path("block/loom/fabric"),
+            DieCastingCogwheel = path("block/die_casting_machine/cogwheel"),
+            DieCastingPole = path("block/die_casting_machine/pole"),
+            DieCastingHead = path("block/die_casting_machine/head"),
 
             StoneCogWheel = block("stone_cogwheel"),
             StoneLargeCogWheel = block("stone_large_cogwheel"),

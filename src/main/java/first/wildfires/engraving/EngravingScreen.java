@@ -46,8 +46,7 @@ public final class EngravingScreen extends AbstractContainerScreen<EngravingMenu
     private static final int RESULT_CENTER_X = 123;
     private static final int RESULT_TEXT_Y = 13;
     private static final int RESULT_TEXT_WIDTH = 62;
-    private static final Rect ENGRAVE_BUTTON = new Rect(102, 89, 42, 16);
-    private static final Rect CHISEL_SLOT = new Rect(EngravingLayout.CHISEL_X, EngravingLayout.CHISEL_Y, 16, 16);
+    private static final Rect ENGRAVE_BUTTON = new Rect(100, 90, 44, 16);
     private static final Rect EXPERIENCE_BAR = new Rect(84, 35, 77, 6);
     private static final Rect INPUT_SLOT = new Rect(EngravingLayout.INPUT_X, EngravingLayout.INPUT_Y, 16, 16);
     private static final int INK = 0x54412D;
@@ -137,7 +136,8 @@ public final class EngravingScreen extends AbstractContainerScreen<EngravingMenu
         int buttonFrame = hovered ? (held ? 2 : 1) : 0;
         graphics.blit(BUTTON_TEXTURE, leftPos + ENGRAVE_BUTTON.x(), topPos + ENGRAVE_BUTTON.y(), 0,
                 buttonFrame * ENGRAVE_BUTTON.height(),
-                ENGRAVE_BUTTON.width(), ENGRAVE_BUTTON.height(), 42, 48);
+                ENGRAVE_BUTTON.width(), ENGRAVE_BUTTON.height(),
+                ENGRAVE_BUTTON.width(), ENGRAVE_BUTTON.height() * 3);
         drawResult(graphics);
     }
 
@@ -390,9 +390,6 @@ public final class EngravingScreen extends AbstractContainerScreen<EngravingMenu
         if (INPUT_SLOT.contains(x, y) && !menu.hasInput()) {
             return List.of(Component.translatable("wildfires.engraving.input"));
         }
-        if (CHISEL_SLOT.contains(x, y) && !menu.hasChisel()) {
-            return List.of(Component.translatable("wildfires.engraving.chisel", EngravingMenu.CHISEL_WEAR));
-        }
         if (ENGRAVE_BUTTON.contains(x, y)) {
             return engravingHelp();
         }
@@ -434,9 +431,6 @@ public final class EngravingScreen extends AbstractContainerScreen<EngravingMenu
             help.add(Component.translatable(key));
         } else if (!menu.hasInput()) {
             help.add(Component.translatable("wildfires.engraving.input"));
-        }
-        if (!menu.hasChisel()) {
-            help.add(Component.translatable("wildfires.engraving.chisel", EngravingMenu.CHISEL_WEAR));
         }
         return help;
     }

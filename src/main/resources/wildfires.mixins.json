@@ -316,6 +316,11 @@
      * guard is skipped when the mod is absent; require = 1 makes a renamed method fail loudly at
      * start-up.
      */
+    "mbd2.BloomeryStackTransferAccessor",
+    "mbd2.BloomeryOutputHeatMixin",
+    "vintageimprovements.VacuumChamberModeAccessor",
+    "vintageimprovements.VacuumChamberDieCastingMixin",
+    "vintageimprovements.VacuumChamberWrenchMixin",
     "vintageimprovements.CurvingPressGuardMixin",
     "vintageimprovements.HelveBlockEntityMixin",
     "vintageimprovements.HelveBlockEntitySpeedMixin",
@@ -429,6 +434,7 @@
     "minecraft.ScreenTextAccessor",
     "tfc.client.PerfectForgeOverlayMixin",
     "minecraft.ItemColorsMixin",
+    "minecraft.DieCastingItemHeatMixin",
     "minecraft.LevelRendererMixin",
     "minecraft.OrbitLightTextureMixin",
     "minecraft.ModelMixin",

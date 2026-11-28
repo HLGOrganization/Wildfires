@@ -63,12 +63,12 @@ public final class CampBedSpawns extends SavedData {
         return tag;
     }
 
-    static void bind(ServerPlayer player, BlockPos pos) {
+    static boolean bind(ServerPlayer player, BlockPos pos, boolean notify) {
         ServerLevel level = player.serverLevel();
-        player.setRespawnPosition(level.dimension(), pos, player.getYRot(), false, true);
+        player.setRespawnPosition(level.dimension(), pos, player.getYRot(), false, notify);
         if (!pos.equals(player.getRespawnPosition()) || !level.dimension().equals(player.getRespawnDimension())
                 || player.isRespawnForced()) {
-            return;
+            return false;
         }
         CampBedSpawns data = get(level);
         UUID id = data.anchors.computeIfAbsent(pos.asLong(), ignored -> UUID.randomUUID());
@@ -78,6 +78,7 @@ public final class CampBedSpawns extends SavedData {
         anchor.putLong("Pos", pos.asLong());
         anchor.putUUID("Id", id);
         player.getPersistentData().put(PLAYER_ANCHOR, anchor);
+        return true;
     }
 
     @SubscribeEvent
@@ -124,7 +125,12 @@ public final class CampBedSpawns extends SavedData {
         return isFire(state) ? safeFireSide(level, pos) : Optional.empty();
     }
 
-    static @Nullable BlockPos nearestFire(ServerLevel level, BlockPos head, boolean mustBeLit) {
+    static boolean bindNearestFire(ServerPlayer player, BlockPos head, boolean mustBeLit, boolean notify) {
+        BlockPos fire = nearestFire(player.serverLevel(), head, mustBeLit);
+        return fire != null && bind(player, fire, notify);
+    }
+
+    private static @Nullable BlockPos nearestFire(ServerLevel level, BlockPos head, boolean mustBeLit) {
         BlockPos nearest = null;
         double best = FIRE_RADIUS * FIRE_RADIUS + 1;
         for (BlockPos pos : BlockPos.betweenClosed(head.offset(-FIRE_RADIUS, -FIRE_RADIUS, -FIRE_RADIUS),

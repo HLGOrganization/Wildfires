@@ -3,8 +3,8 @@ package first.wildfires.kinetic.diecasting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
+import first.wildfires.register.PartialModelRegister;
 import net.createmod.catnip.render.CachedBuffers;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -24,8 +24,9 @@ import net.minecraftforge.registries.ForgeRegistries;
 public final class DieCastingMachineRenderer extends KineticBlockEntityRenderer<DieCastingMachineBlockEntity> {
 
     private static final ResourceLocation CASTING_TABLE = new ResourceLocation("createmetallurgy", "casting_table");
-    private static final float POLE_BASE_Y = 7.0F / 16.0F;
-    private static final float POLE_LENGTH = 2.0F - POLE_BASE_Y;
+    // Model-space lower end and head attachment, measured from the supplied models.
+    public static final float POLE_BASE_Y = 7.0F / 16.0F;
+    public static final float HEAD_ATTACHMENT_Y = 8.0F / 16.0F;
     private static final float MOLD_SCALE = 0.75F;
     private final ItemRenderer itemRenderer;
 
@@ -43,35 +44,30 @@ public final class DieCastingMachineRenderer extends KineticBlockEntityRenderer<
     protected void renderSafe(DieCastingMachineBlockEntity machine, float partialTicks, PoseStack poses,
                               MultiBufferSource buffers, int light, int overlay) {
         BlockState state = machine.getBlockState();
-        VertexConsumer solid = buffers.getBuffer(RenderType.solid());
-        standardKineticRotationTransform(CachedBuffers.partial(AllPartialModels.SHAFTLESS_COGWHEEL, state), machine, light)
-                .renderInto(poses, solid);
-        standardKineticRotationTransform(
-                CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, state, Direction.UP), machine, light)
-                .renderInto(poses, solid);
+        VertexConsumer cutout = buffers.getBuffer(RenderType.cutout());
+        standardKineticRotationTransform(CachedBuffers.partial(PartialModelRegister.DieCastingCogwheel, state), machine, light)
+                .renderInto(poses, cutout);
 
         float stroke = machine.getHeadOffset(partialTicks);
         int headLight = light;
         Level level = machine.getLevel();
         if (level != null) {
-            headLight = LevelRenderer.getLightColor(level, machine.getBlockPos().below(stroke < 0.75F ? 1 : 2));
+            headLight = LevelRenderer.getLightColor(level, machine.getBlockPos().below(stroke < 0.25F ? 1 : 2));
         }
-        float poleEnd = 0.5F - stroke;
+        float poleEnd = -stroke;
 
-        // Keep the upper endpoint in the housing while the lower end follows the tool.
+        // The rigid pole slides inside the housing with the head.
         poses.pushPose();
-        poses.translate(0, poleEnd, 0);
-        poses.scale(1, (0.875F - poleEnd) / POLE_LENGTH, 1);
-        poses.translate(0, -POLE_BASE_Y, 0);
-        CachedBuffers.partial(AllPartialModels.MECHANICAL_MIXER_POLE, state).light(headLight).renderInto(poses, solid);
+        poses.translate(0, poleEnd - POLE_BASE_Y, 0);
+        CachedBuffers.partial(PartialModelRegister.DieCastingPole, state).light(headLight).renderInto(poses, cutout);
         poses.popPose();
 
         ItemStack mold = machine.getUpperMold();
         if (mold.isEmpty()) {
             poses.pushPose();
-            poses.translate(0, poleEnd - POLE_BASE_Y, 0);
-            CachedBuffers.partial(AllPartialModels.MECHANICAL_MIXER_HEAD, state)
-                    .light(headLight).renderInto(poses, buffers.getBuffer(RenderType.cutoutMipped()));
+            poses.translate(0, poleEnd - HEAD_ATTACHMENT_Y, 0);
+            CachedBuffers.partial(PartialModelRegister.DieCastingHead, state)
+                    .light(headLight).renderInto(poses, cutout);
             poses.popPose();
             return;
         }
@@ -100,7 +96,7 @@ public final class DieCastingMachineRenderer extends KineticBlockEntityRenderer<
 
         poses.pushPose();
         poses.translate(0.5, poleEnd - 7.0F / 32.0F, 0.5);
-        poses.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
+        poses.mulPose(Axis.YP.rotationDegrees(180.0F - facing.toYRot()));
         poses.mulPose(Axis.XP.rotationDegrees(180));
         poses.scale(0.5F, 0.5F, 0.5F);
         itemRenderer.renderStatic(mold, ItemDisplayContext.NONE, light, overlay, poses, buffers, level, 0);
@@ -126,7 +122,7 @@ public final class DieCastingMachineRenderer extends KineticBlockEntityRenderer<
         float topOffset = (upper ? 8.0F - 5.15F : 9.15F - 8.0F) * MOLD_SCALE / 16.0F;
         poses.pushPose();
         poses.translate(0.5, surfaceY - topOffset, 0.5);
-        poses.mulPose(Axis.YP.rotationDegrees(-facing.toYRot()));
+        poses.mulPose(Axis.YP.rotationDegrees((upper ? 180.0F : 0.0F) - facing.toYRot()));
         if (upper) {
             poses.mulPose(Axis.XP.rotationDegrees(180));
         }

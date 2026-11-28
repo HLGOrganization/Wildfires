@@ -8,5 +8,5 @@
   "lower_mold": { "item": "kubejs:graphite_bottle_mold_half" },
   "fluid": { "fluid": "kubejs:molten_glass", "amount": 100 },
   "result": { "item": "minecraft:glass_bottle" },
-  "processing_time": 20
+  "processing_time": 60
 }
