@@ -6,6 +6,8 @@ import first.wildfires.api.celestial.CelestialProvider;
 import first.wildfires.api.celestial.CelestialState;
 import first.wildfires.api.celestial.CelestialVector;
 import first.wildfires.api.celestial.DaylightState;
+import first.wildfires.api.celestial.LunarEclipseState;
+import first.wildfires.api.celestial.SolarEclipseState;
 import first.wildfires.tfc.calendar.TfcCalendarRateController;
 import java.util.List;
 import java.util.Optional;
@@ -63,6 +65,9 @@ public final class OverworldCelestialProvider implements CelestialProvider {
                 settings.planetSettings(), settings.orbitalPhases(),
                 frame.sineLatitude(), frame.cosineLatitude(),
                 frame.sineSidereal(), frame.cosineSidereal());
+        if (BloodMoonNight.isForced(level, (long) ticks)) {
+            return forcedBloodMoon(frame, sun, moon, planets, settings, weatherVisibility);
+        }
         DaylightState daylight = daylightFromResult(result);
         return new CelestialState(result.latitude(), result.fractionOfDay(), result.fractionOfYear(),
                 (long) ticks, sun, moon, result.celestialNorth(), planets, result.moonPhase(),
@@ -72,27 +77,54 @@ public final class OverworldCelestialProvider implements CelestialProvider {
                 weatherVisibility, daylight);
     }
 
+    private static CelestialState forcedBloodMoon(Frame frame, CelestialBodyState sun, CelestialBodyState moon,
+                                                   List<CelestialBodyState> planets, CelestialRuntimeSettings settings,
+                                                   double weatherVisibility) {
+        double ticks = frame.calendarTicks();
+        CelestialMath.Result result = frame.result();
+        DaylightState daylight = BloodMoonNight.forcedDaylight(ticks);
+        double altitude = daylight.solarElevationRadians();
+        double skyPhase = (daylight.apparentDayTime() - 0.5D) * 2.0D * Math.PI;
+        CelestialVector sunDirection = new CelestialVector(
+                -Math.cos(skyPhase) * Math.cos(altitude), Math.sin(altitude),
+                Math.sin(skyPhase) * Math.cos(altitude));
+        CelestialBodyState hiddenSun = new CelestialBodyState(sun.id(), sun.parentId(), sun.geocentricPosition(),
+                sunDirection, sun.distance(), sun.angularRadiusRadians(), altitude, 0.0D, 1.0D, 0.0D);
+        CelestialBodyState fullMoon = new CelestialBodyState(moon.id(), moon.parentId(), moon.geocentricPosition(),
+                sunDirection.negated(), moon.distance(), moon.angularRadiusRadians(), -altitude, 1.0D, 1.0D, 1.0D);
+        LunarEclipseState eclipse = new LunarEclipseState(0L, ticks, 0.0D, 0.0D, 0.0D, 0.0D, 2.0D, 1.0D, 1.0D);
+        return new CelestialState(result.latitude(), result.fractionOfDay(), result.fractionOfYear(), (long) ticks,
+                hiddenSun, fullMoon, result.celestialNorth(), planets, 0, 0.0D, 0.0D, SolarEclipseState.NONE,
+                1.0D, eclipse, 0.0D, 1.0D, settings.sunScale(), settings.moonScale(), weatherVisibility, daylight);
+    }
+
     @Override
     public Optional<DaylightState> daylightOptional(Level level, Vec3 observer,
                                                     float partialTick) {
         settings(level);
-        CelestialMath.DaylightSample sample = daylightContext(level, partialTick)
-                .daylightSampleAt(observer.z);
-        return Optional.of(daylightFromSample(sample));
+        return Optional.of(daylightAt(level, observer.z, partialTick));
     }
 
     @Override
     public Optional<DaylightState> daylightOptional(Level level, BlockPos observer,
                                                     float partialTick) {
         settings(level);
-        CelestialMath.DaylightSample sample = daylightContext(level, partialTick)
-                .daylightSampleAt(observer.getZ() + 0.5D);
-        return Optional.of(daylightFromSample(sample));
+        return Optional.of(daylightAt(level, observer.getZ() + 0.5D, partialTick));
+    }
+
+    private static DaylightState daylightAt(Level level, double observerZ, float partialTick) {
+        DaylightContext context = daylightContext(level, partialTick);
+        double ticks = context.calendarTicks();
+        return BloodMoonNight.isForced(level, (long) ticks) ? BloodMoonNight.forcedDaylight(ticks)
+                : daylightFromSample(context.daylightSampleAt(observerZ));
     }
 
     @Override
     public Optional<CelestialEventState> eventsOptional(Level level, Vec3 observer,
                                                         float partialTick) {
+        if (BloodMoonNight.isForced(level, Calendars.get(level).getCalendarTicks())) {
+            return Optional.of(CelestialEventState.from(state(level, observer, partialTick)));
+        }
         CelestialMath.EventSample sample = context(level, partialTick, settings(level))
                 .eventSampleAt(observer.z);
         return Optional.of(eventsFromSample(sample));
@@ -101,9 +133,7 @@ public final class OverworldCelestialProvider implements CelestialProvider {
     @Override
     public Optional<CelestialEventState> eventsOptional(Level level, BlockPos observer,
                                                         float partialTick) {
-        CelestialMath.EventSample sample = context(level, partialTick, settings(level))
-                .eventSampleAt(observer.getZ() + 0.5D);
-        return Optional.of(eventsFromSample(sample));
+        return eventsOptional(level, Vec3.atCenterOf(observer), partialTick);
     }
 
     private static CelestialRuntimeSettings settings(Level level) {

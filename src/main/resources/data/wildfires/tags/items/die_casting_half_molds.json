@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "kubejs:graphite_bottle_mold_half",
+      "required": false
+    },
+    {
+      "id": "kubejs:graphite_jar_mold_half",
+      "required": false
+    },
+    {
+      "id": "kubejs:graphite_wine_bottle_mold_half",
+      "required": false
+    },
+    {
+      "id": "kubejs:graphite_lampshade_mold_half",
+      "required": false
+    },
+    {
+      "id": "kubejs:graphite_vacuum_tube_casting_mold_half",
+      "required": false
+    },
+    {
+      "id": "kubejs:graphite_vacuum_tube_evacuating_mold_half",
+      "required": false
+    }
+  ]
+}

@@ -23,10 +23,14 @@ public final class CalendarRateAccumulator {
     }
 
     public synchronized long calendarTicksForBaseAdvance(boolean baseAdvanced) {
+        return calendarTicksForBaseAdvance(baseAdvanced, 1.0D);
+    }
+
+    public synchronized long calendarTicksForBaseAdvance(boolean baseAdvanced, double rateScale) {
         if (!baseAdvanced) {
             return 0L;
         }
-        carry += multiplier;
+        carry += multiplier * rateScale;
         long calendarTicks = (long) Math.floor(carry);
         carry -= calendarTicks;
         return calendarTicks;

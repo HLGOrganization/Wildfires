@@ -1,0 +1,64 @@
+{
+  "parent": "wildfires:block/die_casting_machine/pole",
+  "elements": [
+    {
+      "from": [
+        5,
+        19,
+        5
+      ],
+      "to": [
+        11,
+        26,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            13,
+            7,
+            6
+          ],
+          "texture": "#mechanical_die_casting_pole"
+        },
+        "east": {
+          "uv": [
+            1,
+            13,
+            7,
+            6
+          ],
+          "texture": "#mechanical_die_casting_pole"
+        },
+        "south": {
+          "uv": [
+            1,
+            13,
+            7,
+            6
+          ],
+          "texture": "#mechanical_die_casting_pole"
+        },
+        "west": {
+          "uv": [
+            1,
+            13,
+            7,
+            6
+          ],
+          "texture": "#mechanical_die_casting_pole"
+        },
+        "up": {
+          "uv": [
+            10,
+            0,
+            16,
+            6
+          ],
+          "texture": "#6"
+        }
+      }
+    }
+  ]
+}

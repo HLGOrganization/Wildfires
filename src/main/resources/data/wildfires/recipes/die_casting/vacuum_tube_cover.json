@@ -1,0 +1,32 @@
+{
+  "type": "wildfires:die_casting",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "kubejs"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "kubejs:graphite_vacuum_tube_casting_mold_half"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "kubejs:vacuum_tube_cover"
+    }
+  ],
+  "upper_mold": {
+    "item": "kubejs:graphite_vacuum_tube_casting_mold_half"
+  },
+  "lower_mold": {
+    "item": "kubejs:graphite_vacuum_tube_casting_mold_half"
+  },
+  "fluid": {
+    "fluid": "kubejs:molten_glass",
+    "amount": 100
+  },
+  "result": {
+    "item": "kubejs:vacuum_tube_cover",
+    "count": 2
+  },
+  "processing_time": 60
+}

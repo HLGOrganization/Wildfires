@@ -257,8 +257,10 @@ public final class CelestialRenderer {
                 visualDayTime, visibility, state.supermoon(),
                 CelestialVisualRules.lunarEclipseTintCoverage(state.lunarEclipseRegion()),
                 state.sun().altitudeRadians(), state.moon().altitudeRadians());
-        CelestialVisualRules.MoonTint moonTint = CelestialVisualRules.supermoonTint(
-                ordinaryMoonTint, blueMoonIntensity);
+        boolean bloodMoon = state.visibleBloodMoon();
+        CelestialVisualRules.MoonTint moonTint = bloodMoon
+                ? new CelestialVisualRules.MoonTint(0.98D, 0.26D, 0.16D)
+                : CelestialVisualRules.supermoonTint(ordinaryMoonTint, blueMoonIntensity);
         if (moonVisible && moonAlpha > 0.0F) {
             int column = moonPhase % 4;
             int row = moonPhase / 4 % 2;
@@ -271,8 +273,11 @@ public final class CelestialRenderer {
                     moonSize, MOON, u0, v0, u1, v1,
                     (float) moonTint.red(), (float) moonTint.green(), (float) moonTint.blue(), moonAlpha);
         }
-        LunarEclipseRenderer.render(state, moonFrame, poseStack, moonBodyHalfSize, skyColor,
-                moonTint, moonAlpha);
+        // A blood moon keeps the tinted surface visible instead of covering it with the opaque umbra.
+        if (!bloodMoon) {
+            LunarEclipseRenderer.render(state, moonFrame, poseStack, moonBodyHalfSize, skyColor,
+                    moonTint, moonAlpha);
+        }
     }
 
     private static void renderPlanets(CelestialState state,

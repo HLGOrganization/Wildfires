@@ -7,9 +7,12 @@
 package first.wildfires.celestial;
 
 import first.wildfires.Wildfires;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -19,6 +22,19 @@ import net.minecraftforge.fml.common.Mod;
 public final class BloodMoonEvents {
 
     private BloodMoonEvents() {
+    }
+
+    @SubscribeEvent
+    public static void registerCommands(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("wildfires")
+                .then(Commands.literal("bloodmoon").requires(source -> source.hasPermission(2))
+                        .executes(context -> {
+                            var source = context.getSource();
+                            BloodMoonNight.force(source.getServer().overworld());
+                            source.sendSuccess(() -> Component.translatable("commands.wildfires.bloodmoon.started"),
+                                    true);
+                            return 1;
+                        })));
     }
 
     @SubscribeEvent

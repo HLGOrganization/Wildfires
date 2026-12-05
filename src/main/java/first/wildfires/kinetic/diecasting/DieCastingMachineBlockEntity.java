@@ -27,11 +27,12 @@ import java.util.Comparator;
 
 public final class DieCastingMachineBlockEntity extends KineticBlockEntity {
     public static final ResourceLocation VACUUM_PUMP = ResourceLocation.fromNamespaceAndPath("vintageimprovements", "vacuum_chamber");
-    // The tip starts at the base of the machine and meets the existing casting-table surface.
+    // The mold contacts the top of the lower half mold, or the table surface without it.
     private static final float HEAD_TRAVEL = 13.0f / 16.0f;
+    private static final float HEAD_TRAVEL_WITHOUT_LOWER_HALF = 1.0f;
     private static final int HEAD_MOVEMENT_TICKS = 5;
     private static final Comparator<DieCastingRecipe> RECIPE_ORDER =
-            Comparator.comparingInt((DieCastingRecipe recipe) -> recipe.fluid().getRequiredAmount())
+            Comparator.comparingInt(DieCastingRecipe::requiredFluidAmount)
                     .thenComparing(DieCastingRecipe::getId);
 
     private ItemStack upperMold = ItemStack.EMPTY;
@@ -42,6 +43,7 @@ public final class DieCastingMachineBlockEntity extends KineticBlockEntity {
     private long remainingWork;
     private int retractTicks;
     private boolean pressing;
+    private boolean deepStroke;
     private float previousHeadOffset;
     private float headOffset;
 
@@ -98,7 +100,8 @@ public final class DieCastingMachineBlockEntity extends KineticBlockEntity {
         }
         if (level.isClientSide) {
             previousHeadOffset = headOffset;
-            headOffset = Mth.approach(headOffset, pressing ? HEAD_TRAVEL : 0, HEAD_TRAVEL / HEAD_MOVEMENT_TICKS);
+            float travel = deepStroke ? HEAD_TRAVEL_WITHOUT_LOWER_HALF : HEAD_TRAVEL;
+            headOffset = Mth.approach(headOffset, pressing ? travel : 0, travel / HEAD_MOVEMENT_TICKS);
             if (pressing && level.getGameTime() % 4 == 0 && !hasCompressor(worldPosition.above(2))) {
                 addAirflowParticles();
             }
@@ -124,7 +127,7 @@ public final class DieCastingMachineBlockEntity extends KineticBlockEntity {
         if (activeRecipe != null) {
             // A replaced table, swapped input or recipe reload must not finish an old cycle.
             if (table != activeTable || !ItemStack.isSameItemSameTags(lower, activeLowerMold)
-                    || !fluid.isFluidEqual(activeFluid) || fluid.getAmount() < activeRecipe.fluid().getRequiredAmount()
+                    || !fluid.isFluidEqual(activeFluid) || fluid.getAmount() < activeRecipe.requiredFluidAmount()
                     || level.getRecipeManager().byKey(activeRecipe.getId()).orElse(null) != activeRecipe
                     || !compressorMode.allows(activeRecipe)) {
                 stopCycle();
@@ -134,8 +137,11 @@ public final class DieCastingMachineBlockEntity extends KineticBlockEntity {
             remainingWork -= compressorMode == CompressorMode.PRESSURIZING ? 3 : 2;
             if (remainingWork <= 0) {
                 ItemStack result = activeRecipe.createResult();
-                HeatCapability.setTemperature(result, 800.0F);
-                table.wildfires$finishPress(activeRecipe.fluid().getRequiredAmount(), result);
+                int fluidAmount = activeRecipe.requiredFluidAmount();
+                if (fluidAmount > 0) {
+                    HeatCapability.setTemperature(result, 800.0F);
+                }
+                table.wildfires$finishPress(fluidAmount, result, activeRecipe.consumesLower());
                 if (table.wildfires$hasPressedResult() && level instanceof ServerLevel server) {
                     // The table is two blocks below the press. Release steam just above its surface.
                     server.sendParticles(ParticleTypes.CLOUD, worldPosition.getX() + 0.5, worldPosition.getY() - 0.9,
@@ -149,7 +155,7 @@ public final class DieCastingMachineBlockEntity extends KineticBlockEntity {
         }
 
         DieCastingRecipe recipe = findRecipe(lower, fluid, compressorMode);
-        if (recipe == null || fluid.getAmount() < recipe.fluid().getRequiredAmount()) {
+        if (recipe == null || fluid.getAmount() < recipe.requiredFluidAmount()) {
             return;
         }
         activeRecipe = recipe;
@@ -157,6 +163,7 @@ public final class DieCastingMachineBlockEntity extends KineticBlockEntity {
         activeLowerMold = lower.copy();
         activeFluid = fluid.copy();
         remainingWork = recipe.processingTime() * 2L;
+        deepStroke = !DieCastingTableAccess.isHalfMold(lower);
         pressing = true;
         sendData();
     }
@@ -167,12 +174,11 @@ public final class DieCastingMachineBlockEntity extends KineticBlockEntity {
     }
 
     private DieCastingRecipe findRecipe(ItemStack lowerMold, FluidStack fluid, CompressorMode compressorMode) {
-        if (level == null || upperMold.isEmpty() || lowerMold.isEmpty() || fluid.isEmpty()) {
+        if (level == null || upperMold.isEmpty() || lowerMold.isEmpty()) {
             return null;
         }
         return level.getRecipeManager().getAllRecipesFor(DieCastingRegister.RECIPE_TYPE.get()).stream()
-                // Create's NBT matcher can attach an empty tag to the passed stack.
-                .filter(recipe -> recipe.matchesMolds(upperMold, lowerMold) && recipe.fluid().test(fluid.copy()))
+                .filter(recipe -> recipe.matchesMolds(upperMold, lowerMold) && recipe.matchesFluid(fluid))
                 .filter(recipe -> compressorMode == null || compressorMode.allows(recipe))
                 .min(RECIPE_ORDER)
                 .orElse(null);
@@ -269,6 +275,7 @@ public final class DieCastingMachineBlockEntity extends KineticBlockEntity {
         }
         if (clientPacket) {
             tag.putBoolean("Pressing", pressing);
+            tag.putBoolean("DeepStroke", deepStroke);
         }
     }
 
@@ -278,6 +285,7 @@ public final class DieCastingMachineBlockEntity extends KineticBlockEntity {
         upperMold = ItemStack.of(tag.getCompound("UpperMold")).copyWithCount(1);
         if (clientPacket) {
             pressing = tag.getBoolean("Pressing");
+            deepStroke = tag.getBoolean("DeepStroke");
         } else {
             // Existing machines can have a saved shaft connection above or below.
             if (worldPosition.above().equals(source) || worldPosition.below().equals(source)) {

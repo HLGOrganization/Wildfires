@@ -60,6 +60,11 @@ public final class DieCastingMachineRenderer extends KineticBlockEntityRenderer<
         poses.pushPose();
         poses.translate(0, poleEnd - POLE_BASE_Y, 0);
         CachedBuffers.partial(PartialModelRegister.DieCastingPole, state).light(headLight).renderInto(poses, cutout);
+        // Once it fits under the top of the housing, the extension keeps the rod seated at full travel.
+        if (stroke >= 3.0F / 16.0F) {
+            CachedBuffers.partial(PartialModelRegister.DieCastingPoleExtension, state)
+                    .light(headLight).renderInto(poses, cutout);
+        }
         poses.popPose();
 
         ItemStack mold = machine.getUpperMold();
@@ -104,15 +109,7 @@ public final class DieCastingMachineRenderer extends KineticBlockEntityRenderer<
     }
 
     public static boolean isGraphiteHalfMold(ItemStack mold) {
-        ResourceLocation id = ForgeRegistries.ITEMS.getKey(mold.getItem());
-        if (id == null || !id.getNamespace().equals("kubejs")) {
-            return false;
-        }
-        return switch (id.getPath()) {
-            case "graphite_bottle_mold_half", "graphite_jar_mold_half",
-                    "graphite_wine_bottle_mold_half", "graphite_lampshade_mold_half" -> true;
-            default -> false;
-        };
+        return DieCastingTableAccess.isHalfMold(mold);
     }
 
     public static void renderGraphiteHalfMold(ItemRenderer renderer, ItemStack mold, Direction facing,

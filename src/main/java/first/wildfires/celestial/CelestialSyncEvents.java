@@ -41,6 +41,7 @@ public final class CelestialSyncEvents {
             CelestialRuntimeSettings settings = CelestialEphemerisSavedData.get(serverPlayer.server)
                     .settings(CelestialConfig.serverSettings());
             new CelestialSettingsSyncPacket(settings).sendTo(serverPlayer);
+            BloodMoonNight.sync(serverPlayer);
         }
     }
 }

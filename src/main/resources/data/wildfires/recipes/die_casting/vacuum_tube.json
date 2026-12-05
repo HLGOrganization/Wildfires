@@ -1,0 +1,33 @@
+{
+  "type": "wildfires:die_casting",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "kubejs"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "kubejs:graphite_vacuum_tube_evacuating_mold_half"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "kubejs:unsealed_vacuum_tube"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "immersiveengineering:electron_tube"
+    }
+  ],
+  "upper_mold": {
+    "item": "kubejs:graphite_vacuum_tube_evacuating_mold_half"
+  },
+  "lower_mold": {
+    "item": "kubejs:unsealed_vacuum_tube"
+  },
+  "result": {
+    "item": "immersiveengineering:electron_tube"
+  },
+  "processing_time": 60,
+  "requires_vacuum": true,
+  "consume_lower": true
+}

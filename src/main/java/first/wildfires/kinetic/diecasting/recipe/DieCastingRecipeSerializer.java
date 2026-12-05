@@ -22,24 +22,23 @@ public final class DieCastingRecipeSerializer implements RecipeSerializer<DieCas
             Ingredient upper = Ingredient.fromJson(json.get("upper_mold"), false);
             Ingredient lower = Ingredient.fromJson(json.get("lower_mold"), false);
 
-            JsonObject fluidJson = GsonHelper.getAsJsonObject(json, "fluid");
-            if (fluidJson.has("fluid") == fluidJson.has("fluidTag")) {
-                throw new JsonSyntaxException("Expected exactly one of fluid.fluid or fluid.fluidTag");
+            FluidIngredient fluid = null;
+            if (json.has("fluid")) {
+                JsonObject fluidJson = GsonHelper.getAsJsonObject(json, "fluid");
+                if (fluidJson.has("fluid") == fluidJson.has("fluidTag")) {
+                    throw new JsonSyntaxException("Expected exactly one of fluid.fluid or fluid.fluidTag");
+                }
+                readPositiveInt(fluidJson, "amount");
+                fluid = FluidIngredient.deserialize(fluidJson);
             }
-            readPositiveInt(fluidJson, "amount");
-            FluidIngredient fluid = FluidIngredient.deserialize(fluidJson);
 
             JsonObject resultJson = GsonHelper.getAsJsonObject(json, "result");
             if (resultJson.has("count") && readPositiveInt(resultJson, "count") > Byte.MAX_VALUE) {
                 throw new JsonSyntaxException("result.count cannot exceed 127");
             }
             ItemStack result = CraftingHelper.getItemStack(resultJson, true, true);
-            JsonElement vacuum = json.get("requires_vacuum");
-            if (vacuum != null && (!vacuum.isJsonPrimitive() || !vacuum.getAsJsonPrimitive().isBoolean())) {
-                throw new JsonSyntaxException("Expected a boolean for requires_vacuum");
-            }
             return new DieCastingRecipe(id, upper, lower, fluid, result, readPositiveInt(json, "processing_time"),
-                    vacuum != null && vacuum.getAsBoolean());
+                    readOptionalBoolean(json, "requires_vacuum"), readOptionalBoolean(json, "consume_lower"));
         } catch (JsonParseException | IllegalArgumentException e) {
             throw new JsonSyntaxException("Invalid die casting recipe " + id + ": " + e.getMessage(), e);
         }
@@ -49,13 +48,13 @@ public final class DieCastingRecipeSerializer implements RecipeSerializer<DieCas
     public DieCastingRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buffer) {
         Ingredient upper = Ingredient.fromNetwork(buffer);
         Ingredient lower = Ingredient.fromNetwork(buffer);
-        FluidIngredient fluid = FluidIngredient.read(buffer);
+        FluidIngredient fluid = buffer.readBoolean() ? FluidIngredient.read(buffer) : null;
         CompoundTag resultTag = buffer.readNbt();
         ItemStack result = resultTag == null ? ItemStack.EMPTY : ItemStack.of(resultTag);
         int time = buffer.readVarInt();
-        boolean requiresVacuum = buffer.readBoolean();
+        int flags = buffer.readUnsignedByte();
         try {
-            return new DieCastingRecipe(id, upper, lower, fluid, result, time, requiresVacuum);
+            return new DieCastingRecipe(id, upper, lower, fluid, result, time, (flags & 1) != 0, (flags & 2) != 0);
         } catch (IllegalArgumentException e) {
             throw new DecoderException("Invalid die casting recipe " + id, e);
         }
@@ -65,11 +64,26 @@ public final class DieCastingRecipeSerializer implements RecipeSerializer<DieCas
     public void toNetwork(FriendlyByteBuf buffer, DieCastingRecipe recipe) {
         recipe.upperMold().toNetwork(buffer);
         recipe.lowerMold().toNetwork(buffer);
-        recipe.fluid().write(buffer);
+        FluidIngredient fluid = recipe.fluid();
+        buffer.writeBoolean(fluid != null);
+        if (fluid != null) {
+            fluid.write(buffer);
+        }
         // The full stack tag keeps recipe NBT, even for items that omit it from inventory sync.
         buffer.writeNbt(recipe.createResult().save(new CompoundTag()));
         buffer.writeVarInt(recipe.processingTime());
-        buffer.writeBoolean(recipe.requiresVacuum());
+        buffer.writeByte((recipe.requiresVacuum() ? 1 : 0) | (recipe.consumesLower() ? 2 : 0));
+    }
+
+    private static boolean readOptionalBoolean(JsonObject json, String key) {
+        JsonElement value = json.get(key);
+        if (value == null) {
+            return false;
+        }
+        if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isBoolean()) {
+            throw new JsonSyntaxException("Expected a boolean for " + key);
+        }
+        return value.getAsBoolean();
     }
 
     private static int readPositiveInt(JsonObject json, String key) {

@@ -1,5 +1,7 @@
 package first.wildfires.tfc.calendar;
 
+import first.wildfires.celestial.BloodMoonNight;
+
 /** Holds the independent server-authoritative and client-interpolation calendar rates. */
 public final class TfcCalendarRateController {
 
@@ -22,6 +24,10 @@ public final class TfcCalendarRateController {
         return SERVER.calendarTicksForBaseAdvance(baseAdvanced);
     }
 
+    public static long serverCalendarTicksForBaseAdvance(boolean baseAdvanced, double rateScale) {
+        return SERVER.calendarTicksForBaseAdvance(baseAdvanced, rateScale);
+    }
+
     public static void acceptClientMultiplier(double multiplier) {
         CLIENT.setMultiplier(multiplier);
     }
@@ -35,11 +41,11 @@ public final class TfcCalendarRateController {
         if (!Float.isFinite(partialTick)) {
             return 0.0D;
         }
-        return Math.max(0.0D, Math.min(1.0D, partialTick)) * CLIENT.multiplier();
+        return Math.max(0.0D, Math.min(1.0D, partialTick)) * CLIENT.multiplier() * BloodMoonNight.clientTimeScale();
     }
 
     public static long clientCalendarTicksForBaseAdvance(boolean baseAdvanced) {
-        return CLIENT.calendarTicksForBaseAdvance(baseAdvanced);
+        return CLIENT.calendarTicksForBaseAdvance(baseAdvanced, BloodMoonNight.clientTimeScale());
     }
 
     public static void resetServer() {

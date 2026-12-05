@@ -12,25 +12,29 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.fluids.FluidStack;
 
 import java.util.Objects;
+import javax.annotation.Nullable;
 
 public final class DieCastingRecipe implements Recipe<Container> {
     private final ResourceLocation id;
     private final Ingredient upperMold;
     private final Ingredient lowerMold;
-    private final FluidIngredient fluid;
+    @Nullable private final FluidIngredient fluid;
     private final ItemStack result;
     private final int processingTime;
     private final boolean requiresVacuum;
+    private final boolean consumesLower;
 
     public DieCastingRecipe(ResourceLocation id, Ingredient upperMold, Ingredient lowerMold,
-                            FluidIngredient fluid, ItemStack result, int processingTime, boolean requiresVacuum) {
+                            @Nullable FluidIngredient fluid, ItemStack result, int processingTime, boolean requiresVacuum,
+                            boolean consumesLower) {
         this.id = Objects.requireNonNull(id, "id");
         if (upperMold == null || upperMold.isEmpty() || lowerMold == null || lowerMold.isEmpty()) {
             throw new IllegalArgumentException("Both mold ingredients must be nonempty");
         }
-        if (fluid == null || fluid.getRequiredAmount() <= 0) {
+        if (fluid != null && fluid.getRequiredAmount() <= 0) {
             throw new IllegalArgumentException("Fluid amount must be positive");
         }
         if (result == null || result.isEmpty() || result.getCount() > Byte.MAX_VALUE) {
@@ -45,6 +49,7 @@ public final class DieCastingRecipe implements Recipe<Container> {
         this.result = result.copy();
         this.processingTime = processingTime;
         this.requiresVacuum = requiresVacuum;
+        this.consumesLower = consumesLower;
     }
 
     public boolean matchesUpperMold(ItemStack upper) {
@@ -63,8 +68,18 @@ public final class DieCastingRecipe implements Recipe<Container> {
         return lowerMold;
     }
 
+    @Nullable
     public FluidIngredient fluid() {
         return fluid;
+    }
+
+    public int requiredFluidAmount() {
+        return fluid == null ? 0 : fluid.getRequiredAmount();
+    }
+
+    public boolean matchesFluid(FluidStack stack) {
+        // Create's NBT matcher can attach an empty tag to the passed stack.
+        return fluid == null ? stack.isEmpty() : !stack.isEmpty() && fluid.test(stack.copy());
     }
 
     public int processingTime() {
@@ -73,6 +88,10 @@ public final class DieCastingRecipe implements Recipe<Container> {
 
     public boolean requiresVacuum() {
         return requiresVacuum;
+    }
+
+    public boolean consumesLower() {
+        return consumesLower;
     }
 
     public ItemStack createResult() {

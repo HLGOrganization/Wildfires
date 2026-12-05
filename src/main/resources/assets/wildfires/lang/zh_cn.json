@@ -108,6 +108,7 @@
   "wildfires.jei.category.weaving": "织布",
   "wildfires.jei.category.die_casting": "压铸",
   "wildfires.jei.category.die_casting.upper_mold": "上半模",
+  "wildfires.jei.category.die_casting.lower_workpiece": "放入铸造台的工件，完成时消耗",
   "wildfires.jei.category.die_casting.lower_mold": "下半模",
   "wildfires.jei.category.die_casting.reusable_mold": "模具可重复使用",
   "wildfires.jei.category.die_casting.time": "%s 秒",
@@ -183,6 +184,7 @@
   "wildfires.tooltipoverhaul.option.no_stack_palette_colors": "无物品提示框配色"
   ,"wildfires.tooltipoverhaul.option.title_x_alignment": "标题对齐方式"
   ,"wildfires.tooltipoverhaul.option.rating_x_alignment": "评级对齐方式"
+  ,"commands.wildfires.bloodmoon.started": "主世界进入血月之夜。"
   ,"commands.wildfires.tfctime.set": "TFC日历流速已设为 %s×（等效一日 %s 分钟）；服务器仍为20 TPS"
   ,"commands.wildfires.tfctime.cleared": "TFC日历加速已清除：%s×（一日 %s 分钟）；服务器仍为20 TPS"
   ,"commands.wildfires.tfctime.query": "当前TFC日历流速：%s×（等效一日 %s 分钟）；服务器TPS未改变"

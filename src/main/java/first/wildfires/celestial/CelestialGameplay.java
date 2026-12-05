@@ -25,6 +25,9 @@ public final class CelestialGameplay {
 
     public static double visibleBloodMoon(ServerLevel level, BlockPos position) {
         long calendarTick = Calendars.get(level).getCalendarTicks();
+        if (BloodMoonNight.isForced(level, calendarTick)) {
+            return 1.0D;
+        }
         CelestialRuntimeSettings settings = CelestialConfig.serverSettings();
         LevelCache cache = CACHES.computeIfAbsent(level, ignored -> new LevelCache());
         if (cache.calendarTick != calendarTick || cache.settings != settings) {

@@ -1,5 +1,6 @@
 package first.wildfires.mixin.tfc;
 
+import first.wildfires.celestial.BloodMoonNight;
 import first.wildfires.celestial.TfcCalendarEventAcceleration;
 import first.wildfires.tfc.calendar.TfcCalendarRateController;
 import net.dries007.tfc.util.calendar.ServerCalendar;
@@ -42,7 +43,8 @@ public abstract class ServerCalendarRateMixin {
                     wildfires$calendarTicksBefore, current);
             return;
         }
-        long desiredAdvance = TfcCalendarRateController.serverCalendarTicksForBaseAdvance(true);
+        double rateScale = BloodMoonNight.serverTimeScale(level, wildfires$calendarTicksBefore);
+        long desiredAdvance = TfcCalendarRateController.serverCalendarTicksForBaseAdvance(true, rateScale);
         desiredAdvance = TfcCalendarEventAcceleration.limitAdvance(level,
                 wildfires$calendarTicksBefore, desiredAdvance);
         long correction = desiredAdvance - 1L;

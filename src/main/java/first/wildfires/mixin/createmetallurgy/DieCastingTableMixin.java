@@ -45,22 +45,29 @@ public abstract class DieCastingTableMixin implements DieCastingTableAccess {
 
     @Override
     public boolean wildfires$hasPressedResult() {
-        return wildfires$pressedResult && !inv.getStackInSlot(0).isEmpty() && !wildfires$lowerMold().isEmpty();
+        return wildfires$pressedResult && !inv.getStackInSlot(0).isEmpty();
     }
 
     @Override
-    public void wildfires$finishPress(int amount, ItemStack result) {
-        if (!wildfires$canPress() || amount <= 0 || result.isEmpty()) {
+    public void wildfires$finishPress(int amount, ItemStack result, boolean consumeLower) {
+        ItemStack lower = wildfires$lowerMold();
+        if (!wildfires$canPress() || amount < 0 || result.isEmpty() || lower.isEmpty()) {
             return;
         }
         FluidTank tank = getFluidTank();
-        if (tank.drain(amount, FluidAction.SIMULATE).getAmount() == amount) {
+        if (amount == 0 ? !tank.isEmpty() : tank.drain(amount, FluidAction.SIMULATE).getAmount() != amount) {
+            return;
+        }
+        if (amount > 0) {
             // The native drain also resets the tank's capacity when it becomes empty.
             tank.drain(amount, FluidAction.EXECUTE);
-            wildfires$pressedResult = true;
-            inv.setStackInSlot(0, result);
-            ((SmartBlockEntity) (Object) this).notifyUpdate();
         }
+        if (consumeLower) {
+            moldInv.setStackInSlot(0, lower.copyWithCount(lower.getCount() - 1));
+        }
+        wildfires$pressedResult = true;
+        inv.setStackInSlot(0, result);
+        ((SmartBlockEntity) (Object) this).notifyUpdate();
     }
 
     @Inject(method = "write", at = @At("RETURN"))
