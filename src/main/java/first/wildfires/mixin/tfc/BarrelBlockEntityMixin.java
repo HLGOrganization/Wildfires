@@ -1,5 +1,6 @@
 package first.wildfires.mixin.tfc;
 
+import first.wildfires.bow.BowArmItem;
 import first.wildfires.compat.tfc.Quenching;
 import net.dries007.tfc.common.blockentities.BarrelBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -29,8 +30,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class BarrelBlockEntityMixin {
 
     @Inject(method = "serverTick", at = @At("HEAD"), remap = false, require = 1)
-    private static void wildfires$quenchContentsInWater(Level level, BlockPos pos, BlockState state,
+    private static void wildfires$processImmersedItems(Level level, BlockPos pos, BlockState state,
                                                        BarrelBlockEntity barrel, CallbackInfo ci) {
         Quenching.quenchBarrelContents(barrel);
+        BowArmItem.soakBarrelContents(state, barrel);
     }
 }

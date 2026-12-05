@@ -1,11 +1,13 @@
 package first.wildfires.bow;
 
-import first.wildfires.compat.tfc.Quenching;
+import first.wildfires.Wildfires;
 import com.mojang.logging.LogUtils;
 import net.dries007.tfc.common.blockentities.BarrelBlockEntity;
 import net.dries007.tfc.common.capabilities.heat.HeatHandler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
@@ -22,12 +24,16 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.fml.util.thread.EffectiveSide;
+import net.minecraftforge.items.IItemHandlerModifiable;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -205,8 +211,12 @@ public class BowArmItem extends Item {
      *
      * @return 是否真的发生了变化（已经是浸水之后的不再变）
      */
+    private static boolean canSoak(ItemStack stack) {
+        return canBend(stack) && !isSoaked(stack);
+    }
+
     public static boolean soak(ItemStack stack) {
-        if (!canBend(stack) || isSoaked(stack)) {
+        if (!canSoak(stack)) {
             return false;
         }
         stack.getOrCreateTag().putBoolean(BowArmStages.KEY_SOAKED, true);
@@ -246,7 +256,7 @@ public class BowArmItem extends Item {
     }
 
     private static InteractionResult dip(Player player, ItemStack stack, BlockPos pos, Fluid fluid) {
-        if (Quenching.isQuenchWater(fluid) && soak(stack)) {
+        if (isSoakWater(fluid) && soak(stack)) {
             player.level().playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.PLAYERS, 0.8F, 1.0F);
             return InteractionResult.SUCCESS;
         }
@@ -281,17 +291,17 @@ public class BowArmItem extends Item {
 
         var fluid = level.getFluidState(pos).getType();
         var barrelFluid = barrelFluid(level, pos);
-        if (Quenching.isQuenchWater(fluid) || isOilFluid(fluid)) {
+        if (isSoakWater(fluid) || isOilFluid(fluid)) {
             return dip(player, stack, pos, fluid);
         }
-        if (Quenching.isQuenchWater(barrelFluid) || isOilFluid(barrelFluid)) {
+        if (isSoakWater(barrelFluid) || isOilFluid(barrelFluid)) {
             return dip(player, stack, pos, barrelFluid);
         }
         var fluidHit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.ANY);
         if (fluidHit.getType() == HitResult.Type.BLOCK && !pos.equals(fluidHit.getBlockPos())) {
             var aimedPos = fluidHit.getBlockPos();
             var aimedFluid = level.getFluidState(aimedPos).getType();
-            if (Quenching.isQuenchWater(aimedFluid) || isOilFluid(aimedFluid)) {
+            if (isSoakWater(aimedFluid) || isOilFluid(aimedFluid)) {
                 return dip(player, stack, aimedPos, aimedFluid);
             }
         }
@@ -355,13 +365,40 @@ public class BowArmItem extends Item {
     }
 
     private static Fluid barrelFluid(Level level, BlockPos pos) {
-        if (level.getBlockEntity(pos) instanceof BarrelBlockEntity barrel) {
-            var tank = barrel.getCapability(ForgeCapabilities.FLUID_HANDLER).orElse(null);
-            if (tank != null && tank.getTanks() > 0) {
-                return tank.getFluidInTank(0).getFluid();
-            }
+        return level.getBlockEntity(pos) instanceof BarrelBlockEntity barrel ? barrelFluid(barrel) : Fluids.EMPTY;
+    }
+
+    private static Fluid barrelFluid(BarrelBlockEntity barrel) {
+        var tank = barrel.getCapability(ForgeCapabilities.FLUID_HANDLER).orElse(null);
+        return tank != null && tank.getTanks() > 0 ? tank.getFluidInTank(0).getFluid() : Fluids.EMPTY;
+    }
+
+    public static void soakBarrelContents(BlockState state, BarrelBlockEntity barrel) {
+        if (!state.is(SOAKING_BARRELS)) {
+            return;
         }
-        return net.minecraft.world.level.material.Fluids.EMPTY;
+        var handler = barrel.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
+        int slot = BarrelBlockEntity.SLOT_ITEM;
+        if (!(handler instanceof IItemHandlerModifiable items) || slot >= items.getSlots()) {
+            return;
+        }
+        ItemStack arm = items.getStackInSlot(slot);
+        if (!isBowArm(arm)) {
+            return;
+        }
+
+        Fluid fluid = barrelFluid(barrel);
+        if (isSoakWater(fluid) && canSoak(arm)) {
+            ItemStack soaked = arm.copy();
+            soak(soaked);
+            items.setStackInSlot(slot, soaked);
+            barrel.markForSync();
+        } else if (isOilFluid(fluid) && canOil(arm)) {
+            ItemStack oiled = arm.copy();
+            oil(oiled);
+            items.setStackInSlot(slot, oiled);
+            barrel.markForSync();
+        }
     }
 
     /**
@@ -395,7 +432,7 @@ public class BowArmItem extends Item {
         if (!(stack.getItem() instanceof BowArmItem)) {
             return;
         }
-        if (!canBend(stack) || isSoaked(stack)) {
+        if (!canSoak(stack)) {
             return;
         }
         Level level = entity.level();
@@ -473,20 +510,20 @@ public class BowArmItem extends Item {
         return false;
     }
 
-    /** 这个流体是不是 {@code #create:oil} 标签里的油。 */
-    public static boolean isOilFluid(net.minecraft.world.level.material.Fluid fluid) {
-        return fluid.is(OIL_FLUID_TAG);
+    private static final TagKey<Block> SOAKING_BARRELS =
+        TagKey.create(Registries.BLOCK, Wildfires.rl("bow_arm_soaking_barrels"));
+    private static final TagKey<Fluid> SOAKING_WATER =
+        TagKey.create(Registries.FLUID, Wildfires.rl("bow_arm_soaking_water"));
+    private static final TagKey<Fluid> SOAKING_OIL =
+        TagKey.create(Registries.FLUID, Wildfires.rl("bow_arm_soaking_oil"));
+
+    private static boolean isSoakWater(Fluid fluid) {
+        return fluid.is(SOAKING_WATER);
     }
 
-    /**
-     * 油的流体标签 {@code create:oil}。
-     *
-     * <p>★ 用标签而不是写死 {@code create:plant_oil} —— 这样
-     * 橄榄油、籽油、别的模组加的油只要打了这个标签都能浸。
-     */
-    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid> OIL_FLUID_TAG =
-        net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.FLUID,
-            ResourceLocation.fromNamespaceAndPath("create", "oil"));
+    public static boolean isOilFluid(Fluid fluid) {
+        return fluid.is(SOAKING_OIL);
+    }
 
     /**
      * 物品实体有没有碰到水。
@@ -502,8 +539,8 @@ public class BowArmItem extends Item {
         BlockPos center = entity.blockPosition();
         for (BlockPos p : BlockPos.betweenClosed(
                 center.offset(-1, -1, -1), center.offset(1, 1, 1))) {
-            if (Quenching.isQuenchWater(level.getFluidState(p).getType())
-                || Quenching.isQuenchWater(barrelFluid(level, p))) {
+            if (isSoakWater(level.getFluidState(p).getType())
+                || isSoakWater(barrelFluid(level, p))) {
                 return true;
             }
         }
@@ -609,38 +646,10 @@ public class BowArmItem extends Item {
         }
     }
 
-    // ────────────────────────────────────────────────────────────────
-    //  提示
-    // ────────────────────────────────────────────────────────────────
-
-    /**
-     * 物品提示。
-     *
-     * <p>★ 2026-11-17 老大要求：<b>不再显示温度</b>。
-     * 原因：温度已经交给 TFC，玩家的温度由 TFC 自己显示（热力提示框 / Jade），
-     * 这里再写一遍是重复，而且和 TFC 的读数不一定同步。只留「阶段」和「压弯进度」。
-     */
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip,
-                                TooltipFlag flag) {
-        if (isBurning(stack)) {
-            tooltip.add(Component.translatable("item.wildfires.bow_arm_burning.tip").withStyle(ChatFormatting.DARK_RED));
-            tooltip.add(Component.translatable("item.wildfires.bow_arm_burning.fuel", 30, 600).withStyle(ChatFormatting.GRAY));
-            return;
-        }
-        if (isOverburned(stack)) {
-            tooltip.add(Component.translatable("item.wildfires.bow_arm_overburned.tip").withStyle(ChatFormatting.DARK_RED));
-        }
-        BowArmStages.Stage stage = getStage(stack);
-        if (stage != BowArmStages.Stage.SOAKED) {
-            tooltip.add(Component.translatable("wildfires.bow_arm.stage." + stage.name().toLowerCase())
-                .withStyle(ChatFormatting.GRAY));
-        }
-
-        int bends = getBends(stack);
-        if (bends > 0 && bends < BowArmStages.REQUIRED_BENDS) {
-            tooltip.add(Component.translatable("wildfires.bow_arm.bends", bends,
-                BowArmStages.REQUIRED_BENDS).withStyle(ChatFormatting.DARK_AQUA));
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+        if (getStage(stack) == BowArmStages.Stage.DRIED && !isBurning(stack)) {
+            tooltip.add(Component.translatable("wildfires.bow_arm.stage.dried").withStyle(ChatFormatting.GRAY));
         }
     }
 

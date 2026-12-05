@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "#tfc:barrels",
+    {
+      "id": "afc:wood/barrel/baobab",
+      "required": false
+    }
+  ]
+}

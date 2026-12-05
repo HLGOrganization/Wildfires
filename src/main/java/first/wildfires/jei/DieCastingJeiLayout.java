@@ -39,17 +39,26 @@ public final class DieCastingJeiLayout {
                 && casting.showsCompressor(dieCasting) ? COMPRESSOR_SPACE : 0;
     }
 
+    // Reserve space for two vacuum cards so paging and ingredient lookups cannot resize the panel.
+    public static int tallestPairHeight(int cardHeight) {
+        return 2 * (cardHeight + COMPRESSOR_SPACE + 2 * CARD_BORDER);
+    }
+
     public static int desiredPanelHeight(int cardsHeight, int rows, boolean compact) {
         int insets = compact ? COMPACT_RECIPE_AREA_INSETS : RECIPE_AREA_INSETS;
         return insets + cardsHeight + (rows + 1) * RECIPE_GAP;
     }
 
     public static boolean fitsTwoCards(int panelHeight, int cardsHeight) {
-        return panelHeight >= COMPACT_RECIPE_AREA_INSETS + cardsHeight;
+        return panelHeight >= panelInsets(panelHeight) + cardsHeight;
+    }
+
+    public static boolean usesCompactHeader(int panelHeight) {
+        int twoCards = 2 * (MIN_CARD_HEIGHT + 2 * CARD_BORDER);
+        return panelHeight < desiredPanelHeight(twoCards, 2, false);
     }
 
     private static int panelInsets(int panelHeight) {
-        int twoCards = 2 * (MIN_CARD_HEIGHT + 2 * CARD_BORDER);
-        return panelHeight < desiredPanelHeight(twoCards, 2, false) ? COMPACT_RECIPE_AREA_INSETS : RECIPE_AREA_INSETS;
+        return usesCompactHeader(panelHeight) ? COMPACT_RECIPE_AREA_INSETS : RECIPE_AREA_INSETS;
     }
 }
