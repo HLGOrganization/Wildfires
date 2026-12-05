@@ -112,7 +112,6 @@
   "wildfires.jei.category.die_casting.lower_mold": "下半模",
   "wildfires.jei.category.die_casting.reusable_mold": "模具可重复使用",
   "wildfires.jei.category.die_casting.time": "%s 秒",
-  "wildfires.jei.category.die_casting.vacuum": "真空压铸",
   "wildfires.jei.category.die_casting.vacuum_requirement": "在压铸机正上方隔一格放置压缩机，接通动力并切换到抽真空模式。",
   "wildfires.jei.drying_times": "8:00",
   "wildfires.ponder.loom.header": "织布机",

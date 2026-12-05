@@ -422,6 +422,7 @@
     "jei.ListElementInfoMixin",
     "jei.DieCastingPaginationMixin",
     "jei.DieCastingRecipeAreaMixin",
+    "jei.DieCastingRecipeHeightMixin",
     "jei.DieCastingRecipeLayoutsMixin",
     "jeicompat.FoodTraitSlotHintMixin",
     "minecraft.ClientLevelMixin",

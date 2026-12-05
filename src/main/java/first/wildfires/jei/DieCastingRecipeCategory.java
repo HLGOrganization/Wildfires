@@ -39,6 +39,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.fluids.FluidStack;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 final class DieCastingRecipeCategory implements IRecipeCategory<DieCastingRecipe> {
     static final RecipeType<DieCastingRecipe> RECIPE_TYPE =
@@ -48,11 +49,10 @@ final class DieCastingRecipeCategory implements IRecipeCategory<DieCastingRecipe
     private static final int MOLD_X = 30;
     private static final int MACHINE_X = 65;
     private static final float VIEW_PITCH = -15.5F;
-    private static final Preview NORMAL_PREVIEW = new Preview(21.0F, 28.0F, false);
-    private static final Preview VACUUM_PREVIEW = new Preview(15.5F, 43.0F, true);
+    private static final float PREVIEW_SCALE = 21.0F;
     private static final int ARROW_X = 91;
     private static final int ARROW_TRIM = 6;
-    private static final int TEXT_COLOR = 0x555555;
+    private static final int TEXT_COLOR = 0xA0A0A0;
     private static final String TITLE = "wildfires.jei.category.die_casting";
 
     private final IDrawable icon;
@@ -109,7 +109,7 @@ final class DieCastingRecipeCategory implements IRecipeCategory<DieCastingRecipe
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, DieCastingRecipe recipe, IFocusGroup focuses) {
         Preview preview = previewFor(recipe);
-        addMold(builder, recipe.upperMold(), Math.round(preview.machineY() + 5), ".upper_mold");
+        addMold(builder, recipe.upperMold(), Math.round(preview.machineY() + 1), ".upper_mold");
         if (recipe.consumesLower()) {
             addSlot(builder, RecipeIngredientRole.INPUT, MOLD_X, preview.lowerMoldY())
                     .addIngredients(recipe.lowerMold())
@@ -130,18 +130,22 @@ final class DieCastingRecipeCategory implements IRecipeCategory<DieCastingRecipe
         }
 
         if (preview.vacuum()) {
-            addSlot(builder, RecipeIngredientRole.CATALYST, 140, 8).addItemStack(new ItemStack(compressor.getBlock()))
+            addSlot(builder, RecipeIngredientRole.CATALYST, MOLD_X, Math.round(preview.compressorY()) - 8).addItemStack(new ItemStack(compressor.getBlock()))
                     .addTooltipCallback((slot, tooltip) -> tooltip.add(
                             Component.translatable(TITLE + ".vacuum_requirement").withStyle(ChatFormatting.GRAY)));
         }
         addSlot(builder, RecipeIngredientRole.OUTPUT, 140, preview.arrowY() - 3).addItemStack(recipe.createResult());
     }
 
+    boolean showsCompressor(DieCastingRecipe recipe) {
+        return recipe.requiresVacuum() && compressor != null;
+    }
+
     private Preview previewFor(DieCastingRecipe recipe) {
-        Preview preview = recipe.requiresVacuum() && compressor != null ? VACUUM_PREVIEW : NORMAL_PREVIEW;
-        // The full-size preview sits 3 pixels higher in the shortest card.
+        boolean vacuum = showsCompressor(recipe);
         int offset = (getHeight() - DieCastingJeiLayout.MIN_CARD_HEIGHT) / 2 - 3;
-        return new Preview(preview.scale(), preview.machineY() + offset, preview.vacuum());
+        int compressorSpace = vacuum ? DieCastingJeiLayout.COMPRESSOR_SPACE : 0;
+        return new Preview(PREVIEW_SCALE, 28.0F + offset + compressorSpace, vacuum);
     }
 
     private static IRecipeSlotBuilder addSlot(IRecipeLayoutBuilder builder, RecipeIngredientRole role, int x, int y) {
@@ -168,17 +172,13 @@ final class DieCastingRecipeCategory implements IRecipeCategory<DieCastingRecipe
         poses.scale((float) arrowWidth / arrow.getWidth(), 1, 1);
         arrow.render(graphics, 0, 0);
         poses.popPose();
-        String seconds = BigDecimal.valueOf(recipe.processingTime()).divide(BigDecimal.valueOf(20)).toPlainString();
+        String seconds = BigDecimal.valueOf(recipe.processingTime())
+                .divide(BigDecimal.valueOf(20), 1, RoundingMode.HALF_UP).toPlainString();
         Component duration = Component.translatable(TITLE + ".time", seconds);
         Font font = Minecraft.getInstance().font;
         int timeX = ARROW_X + (arrowWidth - font.width(duration)) / 2;
         graphics.drawString(font, duration, timeX, arrowY - 13, TEXT_COLOR, false);
 
-        if (recipe.requiresVacuum()) {
-            Component mode = Component.translatable(TITLE + ".vacuum");
-            int modeX = Math.max(ARROW_X - 4, ARROW_X + (arrowWidth - font.width(mode)) / 2);
-            graphics.drawString(font, mode, modeX, arrowY - 25, TEXT_COLOR, false);
-        }
         float angle = AnimatedKinetics.getCurrentAngle();
         if (preview.vacuum()) {
             drawCompressor(graphics, preview, angle);
@@ -255,7 +255,7 @@ final class DieCastingRecipeCategory implements IRecipeCategory<DieCastingRecipe
         }
 
         int lowerMoldY() {
-            return Math.round(tableY() - 5);
+            return Math.round(tableY() - 9);
         }
 
         int arrowY() {

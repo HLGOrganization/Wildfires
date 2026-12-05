@@ -1,5 +1,7 @@
 package first.wildfires.jei;
 
+import first.wildfires.kinetic.diecasting.recipe.DieCastingRecipe;
+import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.common.config.IClientConfig;
 import net.minecraft.util.Mth;
 
@@ -8,6 +10,8 @@ public final class DieCastingJeiLayout {
     public static final int CARD_BORDER = 1;
     public static final int TAB_MARGIN = 22;
     static final int MIN_CARD_HEIGHT = 83;
+    // Screen projection of the press-to-compressor gap at the normal rendering scale.
+    static final int COMPRESSOR_SPACE = 41;
 
     private static final int MAX_CARD_HEIGHT = 100;
     // JEI 15's category/page buttons and padding occupy 40 GUI pixels above and below its recipe area.
@@ -30,12 +34,22 @@ public final class DieCastingJeiLayout {
         return Mth.clamp(cardArea / 2 - 2 * CARD_BORDER, MIN_CARD_HEIGHT, MAX_CARD_HEIGHT);
     }
 
-    public static boolean usesCompactHeader(int panelHeight) {
-        int twoCards = 2 * (MIN_CARD_HEIGHT + 2 * CARD_BORDER);
-        return panelHeight < RECIPE_AREA_INSETS + twoCards + 3 * RECIPE_GAP;
+    public static int extraHeight(IRecipeCategory<?> category, Object recipe) {
+        return category instanceof DieCastingRecipeCategory casting && recipe instanceof DieCastingRecipe dieCasting
+                && casting.showsCompressor(dieCasting) ? COMPRESSOR_SPACE : 0;
     }
 
-    public static int panelInsets(int panelHeight) {
-        return usesCompactHeader(panelHeight) ? COMPACT_RECIPE_AREA_INSETS : RECIPE_AREA_INSETS;
+    public static int desiredPanelHeight(int cardsHeight, int rows, boolean compact) {
+        int insets = compact ? COMPACT_RECIPE_AREA_INSETS : RECIPE_AREA_INSETS;
+        return insets + cardsHeight + (rows + 1) * RECIPE_GAP;
+    }
+
+    public static boolean fitsTwoCards(int panelHeight, int cardsHeight) {
+        return panelHeight >= COMPACT_RECIPE_AREA_INSETS + cardsHeight;
+    }
+
+    private static int panelInsets(int panelHeight) {
+        int twoCards = 2 * (MIN_CARD_HEIGHT + 2 * CARD_BORDER);
+        return panelHeight < desiredPanelHeight(twoCards, 2, false) ? COMPACT_RECIPE_AREA_INSETS : RECIPE_AREA_INSETS;
     }
 }

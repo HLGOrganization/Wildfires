@@ -109,15 +109,6 @@ public final class EngravingScreen extends AbstractContainerScreen<EngravingMenu
         updateRecognition();
         renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
-        int powderSlot = powderSlotAt(x, y);
-        if (powderSlot >= 0 && menu.getCarried().isEmpty()) {
-            ItemStack stack = menu.powderStack(powderSlot);
-            EngravingPowder powder = EngravingPowder.of(stack);
-            if (powder != null) {
-                renderPowderTooltip(graphics, mouseX, mouseY, stack, powder);
-                return;
-            }
-        }
         renderTooltip(graphics, mouseX, mouseY);
         List<Component> help = helpAt(x, y);
         if (!help.isEmpty()) {
@@ -370,12 +361,22 @@ public final class EngravingScreen extends AbstractContainerScreen<EngravingMenu
                 bounds.width(), bounds.height(), ATLAS_WIDTH, ATLAS_HEIGHT);
     }
 
-    private void renderPowderTooltip(GuiGraphics graphics, int mouseX, int mouseY, ItemStack stack, EngravingPowder powder) {
-        List<Component> help = new ArrayList<>(getTooltipFromItem(minecraft, stack));
+    @Override
+    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
+        List<Component> tooltip = super.getTooltipFromContainerItem(stack);
+        if (hoveredSlot == null || hoveredSlot.index < EngravingMenu.POWDER_START
+                || hoveredSlot.index >= EngravingMenu.TABLE_SLOTS) {
+            return tooltip;
+        }
+        EngravingPowder powder = EngravingPowder.of(stack);
+        if (powder == null) {
+            return tooltip;
+        }
         List<Component> spells = powder.spells().stream()
                 .<Component>map(spell -> Component.translatable(spell.translationKey())).toList();
-        help.add(Component.translatable("wildfires.engraving.powder_spells", joinNames(spells)));
-        graphics.renderComponentTooltip(font, help, mouseX, mouseY);
+        List<Component> withSpells = new ArrayList<>(tooltip);
+        withSpells.add(Component.translatable("wildfires.engraving.powder_spells", joinNames(spells)));
+        return withSpells;
     }
 
     private List<Component> helpAt(int x, int y) {
@@ -518,18 +519,6 @@ public final class EngravingScreen extends AbstractContainerScreen<EngravingMenu
             }
         }
         return NO_ACTION;
-    }
-
-    private static int powderSlotAt(int x, int y) {
-        if (y >= EngravingLayout.POWDER_Y && y < EngravingLayout.POWDER_Y + 16) {
-            for (int slot = 0; slot < EngravingLayout.POWDER_SLOTS; slot++) {
-                int slotX = EngravingLayout.powderX(slot);
-                if (x >= slotX && x < slotX + 16) {
-                    return slot;
-                }
-            }
-        }
-        return -1;
     }
 
     private static Rect rowBounds(int row) {

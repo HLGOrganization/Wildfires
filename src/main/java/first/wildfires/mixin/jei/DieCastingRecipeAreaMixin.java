@@ -8,10 +8,12 @@ import mezz.jei.common.config.IClientConfig;
 import mezz.jei.common.util.ImmutableRect2i;
 import mezz.jei.gui.elements.GuiIconButton;
 import mezz.jei.gui.recipes.IRecipeGuiLogic;
+import mezz.jei.gui.recipes.RecipeLayoutWithButtons;
 import mezz.jei.gui.recipes.RecipesGui;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -20,6 +22,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.List;
 
 @Mixin(value = RecipesGui.class, remap = false)
 public abstract class DieCastingRecipeAreaMixin extends Screen {
@@ -34,6 +38,11 @@ public abstract class DieCastingRecipeAreaMixin extends Screen {
     @Shadow private int headerHeight;
     @Shadow private ImmutableRect2i idealArea;
     @Shadow private ImmutableRect2i area;
+
+    @Shadow
+    private AbstractContainerMenu getParentContainerMenu() {
+        throw new AssertionError();
+    }
 
     @Unique private ImmutableRect2i wildfires$regularArea;
     @Unique private ImmutableRect2i wildfires$lastArea;
@@ -59,9 +68,18 @@ public abstract class DieCastingRecipeAreaMixin extends Screen {
         boolean dieCasting = WILDFIRES_DIE_CASTING.equals(category.getRecipeType().getUid());
         IClientConfig config = Internal.getJeiClientConfigs().getClientConfig();
         int maxHeight = DieCastingJeiLayout.maxPanelHeight(height, config);
-        wildfires$compactHeader = dieCasting && maxHeight > 0 && DieCastingJeiLayout.usesCompactHeader(maxHeight);
+        wildfires$compactHeader = false;
         if (dieCasting && maxHeight > 0) {
-            target = wildfires$fitDieCastingPanel(target, category.getHeight(), maxHeight, config);
+            // Query the same page that JEI will lay out below, before it positions the title and buttons.
+            List<RecipeLayoutWithButtons<?>> cards = logic.getVisibleRecipeLayoutsWithButtons(maxHeight, 4, getParentContainerMenu());
+            int rows = logic.getRecipesPerPage();
+            int cardsHeight = (rows - cards.size()) * (category.getHeight() + 2 * DieCastingJeiLayout.CARD_BORDER);
+            for (RecipeLayoutWithButtons<?> card : cards) {
+                cardsHeight += card.recipeLayout().getRectWithBorder().getHeight();
+            }
+            wildfires$compactHeader = maxHeight < DieCastingJeiLayout.desiredPanelHeight(cardsHeight, rows, false);
+            int desired = DieCastingJeiLayout.desiredPanelHeight(cardsHeight, rows, wildfires$compactHeader);
+            target = wildfires$fitDieCastingPanel(target, Math.min(desired, maxHeight), config);
         }
         if (target.getY() != idealArea.getY() || target.getHeight() != idealArea.getHeight()) {
             int dy = target.getY() - idealArea.getY();
@@ -101,11 +119,7 @@ public abstract class DieCastingRecipeAreaMixin extends Screen {
     }
 
     @Unique
-    private ImmutableRect2i wildfires$fitDieCastingPanel(ImmutableRect2i base, int recipeHeight, int maxHeight,
-                                                        IClientConfig config) {
-        int twoCards = 2 * (recipeHeight + 2 * DieCastingJeiLayout.CARD_BORDER);
-        int desired = DieCastingJeiLayout.panelInsets(maxHeight) + twoCards + 3 * DieCastingJeiLayout.RECIPE_GAP;
-        int panelHeight = Math.min(desired, maxHeight);
+    private ImmutableRect2i wildfires$fitDieCastingPanel(ImmutableRect2i base, int panelHeight, IClientConfig config) {
         int centeredY = base.getY() + (base.getHeight() - panelHeight) / 2;
         int lowestY = height - DieCastingJeiLayout.bottomMargin(config) - panelHeight;
         int y = Math.max(DieCastingJeiLayout.TAB_MARGIN, Math.min(centeredY, lowestY));

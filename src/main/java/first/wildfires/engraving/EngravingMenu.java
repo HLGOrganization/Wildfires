@@ -30,7 +30,7 @@ public final class EngravingMenu extends AbstractContainerMenu {
     static final int CHISEL_WEAR = 10;
     private static final int WORKPIECE = 0;
     private static final int CHISEL = 1;
-    private static final int POWDER_START = 2;
+    static final int POWDER_START = 2;
     static final int TABLE_SLOTS = POWDER_START + EngravingLayout.POWDER_SLOTS;
     private static final TagKey<Item> CHISELS = tfcItemTag("chisels");
     private static final int MASK_BITS_PER_SLOT = 12;
