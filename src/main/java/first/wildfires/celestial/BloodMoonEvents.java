@@ -9,6 +9,7 @@ package first.wildfires.celestial;
 import first.wildfires.Wildfires;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -17,9 +18,11 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Applies the retained TFCCaelum Unluck effect from the server-authoritative local moon state. */
+/** Handles player encounters with the server-authoritative local blood moon. */
 @Mod.EventBusSubscriber(modid = Wildfires.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class BloodMoonEvents {
+    private static final ResourceLocation FIRST_BLOOD_MOON =
+            ResourceLocation.fromNamespaceAndPath(Wildfires.MODID, "first_blood_moon");
 
     private BloodMoonEvents() {
     }
@@ -47,6 +50,12 @@ public final class BloodMoonEvents {
         if (intensity > 0.0D && player.serverLevel().canSeeSky(player.blockPosition())) {
             player.addEffect(new MobEffectInstance(MobEffects.UNLUCK, 600,
                     CelestialGameplayRules.unluckAmplifier(intensity)));
+            if (!player.isSpectator()) {
+                var advancement = player.server.getAdvancements().getAdvancement(FIRST_BLOOD_MOON);
+                if (advancement != null) {
+                    player.getAdvancements().award(advancement, "witness_blood_moon");
+                }
+            }
         }
     }
 }

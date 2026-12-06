@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:adventure/root",
+  "display": {
+    "icon": {
+      "item": "minecraft:clock"
+    },
+    "title": {
+      "translate": "advancements.wildfires.first_blood_moon.title"
+    },
+    "description": {
+      "translate": "advancements.wildfires.first_blood_moon.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "witness_blood_moon": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

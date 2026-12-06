@@ -184,6 +184,8 @@
   ,"wildfires.tooltipoverhaul.option.title_x_alignment": "标题对齐方式"
   ,"wildfires.tooltipoverhaul.option.rating_x_alignment": "评级对齐方式"
   ,"commands.wildfires.bloodmoon.started": "主世界进入血月之夜。"
+  ,"advancements.wildfires.first_blood_moon.title": "初见血月"
+  ,"advancements.wildfires.first_blood_moon.description": "在露天处亲历一次血月"
   ,"commands.wildfires.tfctime.set": "TFC日历流速已设为 %s×（等效一日 %s 分钟）；服务器仍为20 TPS"
   ,"commands.wildfires.tfctime.cleared": "TFC日历加速已清除：%s×（一日 %s 分钟）；服务器仍为20 TPS"
   ,"commands.wildfires.tfctime.query": "当前TFC日历流速：%s×（等效一日 %s 分钟）；服务器TPS未改变"

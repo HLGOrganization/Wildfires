@@ -71,6 +71,8 @@
   "wildfires.ponder.loom.text_6": "但旋转方向错误的时候",
   "wildfires.ponder.loom.text_7": "织布机会卡住",
   "commands.wildfires.bloodmoon.started": "A blood moon has begun in the Overworld.",
+  "advancements.wildfires.first_blood_moon.title": "First Blood Moon",
+  "advancements.wildfires.first_blood_moon.description": "Witness a blood moon under the open sky",
   "commands.wildfires.tfctime.set": "TFC calendar speed set to %sx (equivalent day length: %s minutes); server remains at 20 TPS",
   "commands.wildfires.tfctime.cleared": "TFC calendar acceleration cleared: %sx (%s-minute day); server remains at 20 TPS",
   "commands.wildfires.tfctime.query": "Current TFC calendar speed: %sx (equivalent day length: %s minutes); server TPS is unchanged",
