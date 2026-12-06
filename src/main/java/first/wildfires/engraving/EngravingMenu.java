@@ -298,7 +298,8 @@ public final class EngravingMenu extends AbstractContainerMenu {
     }
 
     boolean hasChisel() {
-        return isChisel(table.getItem(CHISEL));
+        ItemStack chisel = table.getItem(CHISEL);
+        return isChisel(chisel) && EngravingMetal.supports(chisel, table.getItem(WORKPIECE));
     }
 
     int powderSpells() {

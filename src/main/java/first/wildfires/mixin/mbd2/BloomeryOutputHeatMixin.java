@@ -35,9 +35,10 @@ public abstract class BloomeryOutputHeatMixin {
 
         ItemStack[] outputs = Arrays.copyOf(stacks, stacks.length);
         for (int i = 0; i < outputs.length; i++) {
-            if (wildfires$isBloom(outputs[i])) {
+            float temperature = wildfires$bloomMeltingTemperature(outputs[i]);
+            if (temperature > 0.0F) {
                 outputs[i] = outputs[i].copy();
-                HeatCapability.setTemperature(outputs[i], 1500.0F);
+                HeatCapability.setTemperature(outputs[i], temperature);
             }
         }
         return outputs;
@@ -51,7 +52,7 @@ public abstract class BloomeryOutputHeatMixin {
                                                         boolean simulateInsert, Operation<ItemStack> original,
                                                         @Coerce Object io, @Coerce Recipe<?> recipe,
                                                         List<?> ingredients, String slotName, boolean simulateRecipe) {
-        if (simulateInsert || simulateRecipe || !wildfires$isBloomery(recipe) || !wildfires$isBloom(stack)) {
+        if (simulateInsert || simulateRecipe || !wildfires$isBloomery(recipe) || wildfires$bloomMeltingTemperature(stack) == 0.0F) {
             return original.call(transfer, slot, stack, simulateInsert);
         }
 
@@ -75,11 +76,23 @@ public abstract class BloomeryOutputHeatMixin {
     }
 
     @Unique
-    private static boolean wildfires$isBloom(ItemStack stack) {
+    private static float wildfires$bloomMeltingTemperature(ItemStack stack) {
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
-        return id != null && id.getNamespace().equals("kubejs") && switch (id.getPath()) {
-            case "hot_raw_iron_bloom", "hot_raw_nickel_bloom", "hot_raw_ferromanganese_bloom" -> true;
-            default -> false;
-        };
+        if (id == null) {
+            return 0.0F;
+        }
+
+        // Match TFC's raw bloom heating recipe and the pack's nickel and ferromanganese heating recipes.
+        if (id.getNamespace().equals("tfc") && id.getPath().equals("raw_iron_bloom")) {
+            return 1535.0F;
+        }
+        if (id.getNamespace().equals("kubejs")) {
+            return switch (id.getPath()) {
+                case "raw_nickel_bloom" -> 1453.0F;
+                case "raw_ferromanganese_bloom" -> 1200.0F;
+                default -> 0.0F;
+            };
+        }
+        return 0.0F;
     }
 }
