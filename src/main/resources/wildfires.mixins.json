@@ -442,6 +442,7 @@
     "minecraft.LevelRendererMixin",
     "minecraft.OrbitLightTextureMixin",
     "minecraft.BloodMoonLightTextureMixin",
+    "minecraft.BloodMoonWorldTintMixin",
     "minecraft.BloodMoonMusicMixin",
     "minecraft.ModelMixin",
     "minecraft.NtmAscentFogRendererMixin",

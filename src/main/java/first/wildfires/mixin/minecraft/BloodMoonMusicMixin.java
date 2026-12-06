@@ -5,6 +5,7 @@ import first.wildfires.api.celestial.CelestialApi;
 import first.wildfires.api.celestial.CelestialEventState;
 import first.wildfires.celestial.BloodMoonNight;
 import net.dries007.tfc.util.calendar.Calendars;
+import net.dries007.tfc.util.calendar.ICalendar;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.sounds.MusicManager;
@@ -12,6 +13,7 @@ import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.Music;
+import net.minecraft.sounds.Musics;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,21 +27,40 @@ public abstract class BloodMoonMusicMixin {
     @Unique private static final Music WILDFIRES_BLOOD_MOON_MUSIC = new Music(
             Holder.direct(SoundEvent.createVariableRangeEvent(WILDFIRES_BLOOD_MOON_PLAYLIST)), 0, 0, true);
 
+    @Unique private static final ResourceLocation WILDFIRES_NIGHT_PLAYLIST = Wildfires.rl("music.overworld_night");
+    @Unique private static final Music WILDFIRES_NIGHT_MUSIC = new Music(
+            Holder.direct(SoundEvent.createVariableRangeEvent(WILDFIRES_NIGHT_PLAYLIST)), 0, 0, true);
+
     @ModifyVariable(method = "tick", at = @At("STORE"), index = 1)
-    private Music wildfires$selectBloodMoonPlaylist(Music normalMusic) {
+    private Music wildfires$selectOverworldPlaylist(Music normalMusic) {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
         if (level != null && level.dimension() == Level.OVERWORLD && minecraft.player != null) {
-            WeighedSoundEvents playlist = minecraft.getSoundManager().getSoundEvent(WILDFIRES_BLOOD_MOON_PLAYLIST);
-            if (playlist != null && playlist.getWeight() > 0
-                    && (BloodMoonNight.isForced(level, Calendars.get(level).getCalendarTicks())
+            long calendarTicks = Calendars.get(level).getCalendarTicks();
+            if (wildfires$hasTracks(minecraft, WILDFIRES_BLOOD_MOON_PLAYLIST)
+                    && (BloodMoonNight.isForced(level, calendarTicks)
                         || CelestialApi.events(level, minecraft.player.blockPosition())
                                 .map(CelestialEventState::bloodMoonVisible).orElse(false))) {
                 return WILDFIRES_BLOOD_MOON_MUSIC;
             }
+
+            int hour = ICalendar.getHourOfDay(calendarTicks);
+            if ((normalMusic == Musics.GAME || normalMusic == Musics.CREATIVE)
+                    && (hour >= 18 || hour < 6)
+                    && wildfires$hasTracks(minecraft, WILDFIRES_NIGHT_PLAYLIST)) {
+                return WILDFIRES_NIGHT_MUSIC;
+            }
         }
 
-        ((MusicManager) (Object) this).stopPlaying(WILDFIRES_BLOOD_MOON_MUSIC);
+        MusicManager manager = (MusicManager) (Object) this;
+        manager.stopPlaying(WILDFIRES_BLOOD_MOON_MUSIC);
+        manager.stopPlaying(WILDFIRES_NIGHT_MUSIC);
         return normalMusic;
+    }
+
+    @Unique
+    private static boolean wildfires$hasTracks(Minecraft minecraft, ResourceLocation id) {
+        WeighedSoundEvents playlist = minecraft.getSoundManager().getSoundEvent(id);
+        return playlist != null && playlist.getWeight() > 0;
     }
 }

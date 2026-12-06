@@ -56,7 +56,7 @@ public final class CelestialClientForgeEvents {
     private static boolean hasBloodMoonFog(Camera camera, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
-        if (minecraft.screen != null || level == null || level.dimension() != Level.OVERWORLD
+        if (level == null || level.dimension() != Level.OVERWORLD
                 || camera.getFluidInCamera() != FogType.NONE) {
             return false;
         }
