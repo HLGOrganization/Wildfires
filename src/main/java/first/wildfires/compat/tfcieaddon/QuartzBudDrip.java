@@ -1,6 +1,5 @@
 package first.wildfires.compat.tfcieaddon;
 
-import first.wildfires.mixin.minecraft.CauldronDripAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -11,17 +10,12 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.AbstractCauldronBlock;
 import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.phys.shapes.BooleanOp;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * TFC-IE-Crossover 的四个石英芽：滴水 + 有条件生长（老大 2026-10-20 定）。
@@ -51,15 +45,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * {@code data/minecraft/tags/fluids/water.json}），所以 TFC 的水和原版水、以及任何 waterlogged
  * 方块（{@code getFluidState} 返回水）都会算。
  *
- * <h2>炼药锅</h2>
- * 填充走原版自己的虚接口 {@code AbstractCauldronBlock#canReceiveStalactiteDrip} /
- * {@code #receiveStalactiteDrip}（{@link CauldronDripAccess} 暴露的 {@code @Invoker}），因此：
- * 空炼药锅 → 水炼药锅；水炼药锅 → 水位 +1；满锅 / 细雪锅 / 岩浆锅 / TFC 自己的
- * {@code FluidCauldronBlock}（没覆写这两个方法，默认 false）不会被灌。
- * 原版是 {@code scheduleTick(50 + 距离)} 之后由 {@code AbstractCauldronBlock#tick} 再去上面找石锥，
- * 但那条路只认 {@code minecraft:pointed_dripstone}，石英芽永远找不到；所以这里直接调用
- * {@code receiveStalactiteDrip}，把 50+ 刻的延迟省掉（只是时间差，结果与水车一致）。
- *
  * <h2>生长</h2>
  * 随机刻时若「正上方是 {@code quartz_block}」且「再上方含 {@code FluidTags.WATER} 的水」，按
  * {@code nextInt(15) < 4}（4/15）升一级。母岩 {@code BuddingQuartzBlock#randomTick} 是
@@ -67,17 +52,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public final class QuartzBudDrip {
 
-    /** 原版 {@code WATER_TRANSFER_PROBABILITY_PER_RANDOM_TICK}，水车灌锅每随机刻的概率。 */
-    private static final float DRIP_TRANSFER_CHANCE = 0.17578125F;
     /** 原版 {@code animateTick} 的滴水粒子概率（水在锥上方时 0.12）。 */
     private static final float DRIP_PARTICLE_CHANCE = 0.12F;
-    /** 原版 {@code MAX_SEARCH_LENGTH_BETWEEN_STALACTITE_TIP_AND_CAULDRON} 的循环：i = 1..10。 */
-    private static final int MAX_CAULDRON_DISTANCE = 10;
     /** 每级生长的判定：nextInt(15) < 4 ⇒ 4/15。 */
     private static final int GROWTH_ROLL = 15;
     private static final int GROWTH_SUCCESS = 2;
-    /** 原版 {@code REQUIRED_SPACE_TO_DRIP_THROUGH_NON_SOLID_BLOCK}，判断能否往下一路滴到锅。 */
-    private static final VoxelShape DRIP_GAP = Block.box(6.0D, 0.0D, 6.0D, 10.0D, 16.0D, 10.0D);
 
     private static final ResourceLocation QUARTZ_BLOCK_ID = id("mineral/quartz_block");
     private static final ResourceLocation SMALL_QUARTZ_BUD_ID = id("mineral/small_quartz_bud");
@@ -144,16 +123,13 @@ public final class QuartzBudDrip {
     }
 
     /**
-     * 服务端随机刻：滴水灌锅 + 有条件生长。挂在 {@code BlockBehaviour#randomTick} 的 HEAD 上，
+     * 服务端随机刻：有条件生长。挂在 {@code BlockBehaviour#randomTick} 的 HEAD 上，
      * 所以对每个随机刻的方块都会走一次，第一道就是上面那个 id 白名单，原版紫水晶在这里直接返回。
      */
     public static void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int tier = tierOf(state.getBlock());
         if (tier < 0) {
             return;
-        }
-        if (canDrip(state, level, pos) && random.nextFloat() < DRIP_TRANSFER_CHANCE) {
-            fillCauldronBelow(level, pos);
         }
         if (tier < 3 && canGrow(level, pos) && random.nextInt(GROWTH_ROLL) < GROWTH_SUCCESS) {
             grow(level, pos, state, tier);
@@ -202,50 +178,6 @@ public final class QuartzBudDrip {
         return mother != Blocks.AIR
                 && level.getBlockState(pos.above()).is(mother)
                 && level.getFluidState(pos.above(2)).is(FluidTags.WATER);
-    }
-
-    /**
-     * 沿正下方找炼药锅：中间只允许原版 {@code canDripThrough} 那种"能滴过去"的方块（空气、细雪等），
-     * 最多 10 格，和原版 {@code findFillableCauldronBelowStalactiteTip} 的搜索一致。
-     */
-    private static void fillCauldronBelow(ServerLevel level, BlockPos from) {
-        for (int i = 1; i <= MAX_CAULDRON_DISTANCE; i++) {
-            BlockPos target = from.below(i);
-            BlockState state = level.getBlockState(target);
-            if (state.getBlock() instanceof AbstractCauldronBlock cauldron) {
-                if (cauldron.isFull(state)) {
-                    return;
-                }
-                CauldronDripAccess access = (CauldronDripAccess) cauldron;
-                if (!access.wildfires$canReceiveStalactiteDrip(Fluids.WATER)) {
-                    return;
-                }
-                access.wildfires$receiveStalactiteDrip(state, level, target, Fluids.WATER);
-                // 原版在锅上方 play 1504 让客户端补一颗滴水粒子；1504 的实现只认 pointed_dripstone，
-                // 这里直接给半径内玩家发同一颗粒子。
-                level.sendParticles(ParticleTypes.DRIPPING_DRIPSTONE_WATER,
-                        from.getX() + 0.5D, dripY(from), from.getZ() + 0.5D, 1, 0.0D, 0.0D, 0.0D, 0.0D);
-                return;
-            }
-            if (!canDripThrough(level, target, state)) {
-                return;
-            }
-        }
-    }
-
-    /** 原版 {@code PointedDripstoneBlock#canDripThrough} 的逐行复制。 */
-    private static boolean canDripThrough(BlockGetter level, BlockPos pos, BlockState state) {
-        if (state.isAir()) {
-            return true;
-        }
-        if (state.isSolidRender(level, pos)) {
-            return false;
-        }
-        if (!state.getFluidState().isEmpty()) {
-            return false;
-        }
-        VoxelShape shape = state.getCollisionShape(level, pos);
-        return !Shapes.joinIsNotEmpty(DRIP_GAP, shape, BooleanOp.AND);
     }
 
     /** 升一级：换成下一个 id 的方块，FACING / WATERLOGGED 等能对上的属性原样保留。 */

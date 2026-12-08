@@ -107,9 +107,8 @@
      *       它们是原版 AmethystClusterBlock，注册时没开随机刻，ServerLevel#tickChunk 永远不会调它们。
      *       @Pseudo + 目标类名字符串 + remap=false，tfc_ie_addon 缺席时整个 mixin 跳过；require=4 让
      *       lambda 编号一变就启动报错。
-     *   minecraft.BlockRandomTickMixin   - BlockBehaviour#randomTick 的 HEAD：炼药锅滴水 + 生长。
+     *   minecraft.BlockRandomTickMixin   - BlockBehaviour#randomTick 的 HEAD：石英芽生长。
      *   minecraft.BlockAnimateTickMixin  - Block#animateTick 的 HEAD：往下滴水的粒子。
-     *   minecraft.CauldronDripAccess     - @Invoker 暴露 AbstractCauldronBlock 的两个 protected 接水口。
      *
      * 两个 minecraft.* 的判定第一行都是注册 id 白名单（只认 tfc_ie_addon:mineral/* 那四个），
      * 原版紫水晶既不会被开随机刻、也不会进入任何逻辑。
@@ -117,7 +116,7 @@
     "tfcieaddon.QuartzBudRandomTicksMixin",
     "minecraft.BlockRandomTickMixin",
     "minecraft.BlockAnimateTickMixin",
-    "minecraft.CauldronDripAccess",
+    "minecraft.CauldronBlockMixin",
     "minecraft.SlotPositionAccessor",
     "minecraft.LeonJacketArmorMixin",
     "minecraft.DiggerItemMixin",
@@ -417,6 +416,7 @@
     "embeddium.BlockRenderContextMixin",
     "embeddium.BlockRendererMixin",
     "firmalife.SimpleItemRecipeCategoryMixin",
+    "firmalife.TemperatureDisplayMixin",
     "irons_spellbooks.ArcaneAnvilRecipeMakerMixin",
     "jade.StatusEffectsProviderMixin",
     "jei.ListElementInfoMixin",
@@ -450,6 +450,7 @@
     "minecraft.ReturnCapsuleCameraMixin",
     "minecraft.ReturnCapsuleEntityRendererMixin",
     "minecraft.ReturnCapsuleMinecraftMixin",
+    "minecraft.MenuGuiScaleMixin",
     "minecraft.ReturnCapsuleLivingEntityRendererMixin",
     "minecraft.GroundSleepPlayerRendererMixin",
     "minecraft.ReturnCapsulePlayerRendererMixin",

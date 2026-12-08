@@ -23,7 +23,7 @@ public final class SophisticatedItemActionsConfig {
                 .push("sophisticatedItemActions");
         CONTAINER_BLACKLIST = builder
                 .comment("Block ids that Sophisticated Item Actions must ignore for highlight, deposit and restock actions.")
-                .defineListAllowEmpty("containerBlacklist", List.of("tfc:thatch_bed"), value ->
+                .defineListAllowEmpty("containerBlacklist", List.of("tfc:thatch_bed", "tfc:placed_item"), value ->
                         value instanceof String id && ResourceLocation.tryParse(id) != null);
         builder.pop();
         COMMON_SPEC = builder.build();

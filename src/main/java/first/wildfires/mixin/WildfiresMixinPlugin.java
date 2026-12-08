@@ -2,9 +2,14 @@ package first.wildfires.mixin;
 
 import first.wildfires.compat.net.NetworkGuardTargets;
 import net.minecraftforge.fml.loading.LoadingModList;
+import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.TypeInsnNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
+
+import java.nio.file.Files;
 
 import java.util.List;
 import java.util.Set;
@@ -33,6 +38,10 @@ import java.util.Set;
  */
 public class WildfiresMixinPlugin implements IMixinConfigPlugin {
 
+    private static final String FIRMALIFE_TEMPERATURE_MIXIN = "first.wildfires.mixin.firmalife.TemperatureDisplayMixin";
+    private static final String LEGACY_TEMPERATURE_STYLE = "net/dries007/tfc/config/TemperatureDisplayStyle";
+    private static final String ITEM_TEMPERATURE_STYLE = "net/dries007/tfc/config/ItemTemperatureDisplayStyle";
+
     @Override
     public void onLoad(String mixinPackage) {
         // Nothing to prepare: the guard table is a constant and the mod list is read per mixin.
@@ -45,6 +54,9 @@ public class WildfiresMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (FIRMALIFE_TEMPERATURE_MIXIN.equals(mixinClassName)) {
+            return isModInstalled("firmalife") && hasItemTemperatureStyle();
+        }
         String modId = NetworkGuardTargets.requiredMod(mixinClassName);
         if (modId == null || isModInstalled(modId)) {
             return true;
@@ -70,7 +82,32 @@ public class WildfiresMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
-        // No per-target work.
+        if (FIRMALIFE_TEMPERATURE_MIXIN.equals(mixinClassName)) {
+            updateItemTemperatureStyle(targetClass);
+        }
+    }
+
+    private static boolean hasItemTemperatureStyle() {
+        var loadingMods = LoadingModList.get();
+        // Inspect the discovered mod JAR without asking ModLauncher to load or transform a class.
+        var tfc = loadingMods == null ? null : loadingMods.getModFileById("tfc");
+        return tfc != null && Files.isRegularFile(tfc.getFile().findResource(ITEM_TEMPERATURE_STYLE + ".class"));
+    }
+
+    private static void updateItemTemperatureStyle(ClassNode targetClass) {
+        // TFC's heatTooltipStyle now contains an ItemTemperatureDisplayStyle.
+        for (var method : targetClass.methods) {
+            for (var instruction : method.instructions) {
+                if (instruction instanceof TypeInsnNode type && type.getOpcode() == Opcodes.CHECKCAST
+                        && LEGACY_TEMPERATURE_STYLE.equals(type.desc)) {
+                    type.desc = ITEM_TEMPERATURE_STYLE;
+                } else if (instruction instanceof MethodInsnNode call && LEGACY_TEMPERATURE_STYLE.equals(call.owner)
+                        && "formatColored".equals(call.name)
+                        && "(F)Lnet/minecraft/network/chat/MutableComponent;".equals(call.desc)) {
+                    call.owner = ITEM_TEMPERATURE_STYLE;
+                }
+            }
+        }
     }
 
     /**
