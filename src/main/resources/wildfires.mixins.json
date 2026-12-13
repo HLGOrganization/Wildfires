@@ -228,7 +228,7 @@
      * 与 TfcDeviceHeatConfig（配置文件 wildfires-tfc-heat.toml）。
      * tfc:charcoal_forge 与 createmetallurgy 的工业坩埚都不经过这两处，天然零影响。
      */
-    "tfc.BowArmHeatCapabilityMixin",
+    "tfc.ItemHeatCapabilityMixin",
     "tfc.CharcoalForgeHeatSpeedMixin",
     "tfc.CrucibleHeatSpeedMixin",
 
