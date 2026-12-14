@@ -47,6 +47,7 @@ public abstract class BloodMoonMusicMixin {
             int hour = ICalendar.getHourOfDay(calendarTicks);
             if ((normalMusic == Musics.GAME || normalMusic == Musics.CREATIVE)
                     && (hour >= 18 || hour < 6)
+                    && wildfires$nightSelected(calendarTicks)
                     && wildfires$hasTracks(minecraft, WILDFIRES_NIGHT_PLAYLIST)) {
                 return WILDFIRES_NIGHT_MUSIC;
             }
@@ -56,6 +57,13 @@ public abstract class BloodMoonMusicMixin {
         manager.stopPlaying(WILDFIRES_BLOOD_MOON_MUSIC);
         manager.stopPlaying(WILDFIRES_NIGHT_MUSIC);
         return normalMusic;
+    }
+
+    // 18:00 到次日 06:00 共用一个夜晚编号。跨午夜、重登都不会重新抽取。
+    @Unique
+    private static boolean wildfires$nightSelected(long calendarTicks) {
+        long night = Math.floorDiv(calendarTicks - 18_000L, 24_000L);
+        return new java.util.Random(night * 0x9E3779B97F4A7C15L + 0x51A7L).nextInt(100) < 30;
     }
 
     @Unique
