@@ -26,7 +26,11 @@ public class CrushingWheelControllerBlockMixin {
             cancellable = true
     )
     public void updateSpeedCheckInstance(BlockState state, LevelAccessor world, BlockPos pos, CallbackInfo ci) {
-        CrushingWheelControllerBlock crushingWheelControllerBlock = (CrushingWheelControllerBlock) state.getBlock();
+        // The controller can disappear during client world unload.
+        if (!(state.getBlock() instanceof CrushingWheelControllerBlock crushingWheelControllerBlock)) {
+            ci.cancel();
+            return;
+        }
         crushingWheelControllerBlock.withBlockEntityDo(world, pos, (be) -> {
             if (!(Boolean) state.getValue(CrushingWheelControllerBlock.VALID)) {
                 if (be.crushingspeed != 0.0F) {

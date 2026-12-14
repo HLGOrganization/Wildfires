@@ -1,0 +1,85 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "kubejs:item/ore/refined_dust/hematite",
+      "required": false
+    },
+    {
+      "id": "kubejs:item/ore/purified_dust/hematite",
+      "required": false
+    },
+    {
+      "id": "kubejs:item/ore/refined_dust/limonite",
+      "required": false
+    },
+    {
+      "id": "kubejs:item/ore/purified_dust/limonite",
+      "required": false
+    },
+    {
+      "id": "kubejs:item/ore/refined_dust/magnetite",
+      "required": false
+    },
+    {
+      "id": "kubejs:item/ore/purified_dust/magnetite",
+      "required": false
+    },
+    {
+      "id": "kubejs:item/ore/refined_dust/native_gold",
+      "required": false
+    },
+    {
+      "id": "kubejs:item/ore/purified_dust/native_gold",
+      "required": false
+    },
+    {
+      "id": "kubejs:item/ore/refined_dust/native_copper",
+      "required": false
+    },
+    {
+      "id": "kubejs:item/ore/purified_dust/native_copper",
+      "required": false
+    },
+    {
+      "id": "kubejs:item/ore/refined_dust/malachite",
+      "required": false
+    },
+    {
+      "id": "kubejs:item/ore/purified_dust/malachite",
+      "required": false
+    },
+    {
+      "id": "kubejs:item/ore/refined_dust/tetrahedrite",
+      "required": false
+    },
+    {
+      "id": "kubejs:item/ore/purified_dust/tetrahedrite",
+      "required": false
+    },
+    {
+      "id": "kubejs:item/ore/refined_dust/cassiterite",
+      "required": false
+    },
+    {
+      "id": "kubejs:item/ore/purified_dust/cassiterite",
+      "required": false
+    },
+    {
+      "id": "kubejs:item/ore/refined_dust/garnierite",
+      "required": false
+    },
+    {
+      "id": "kubejs:item/ore/purified_dust/garnierite",
+      "required": false
+    },
+    {
+      "id": "kubejs:item/ore/refined_dust/native_silver",
+      "required": false
+    },
+    {
+      "id": "kubejs:item/ore/purified_dust/native_silver",
+      "required": false
+    }
+  ]
+}

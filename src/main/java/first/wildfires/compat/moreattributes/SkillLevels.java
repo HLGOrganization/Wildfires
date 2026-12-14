@@ -32,12 +32,20 @@ public final class SkillLevels {
     }
 
     public static int of(Player player) {
+        return level(player, SKILL);
+    }
+
+    public static int strength(Player player) {
+        return Math.max(0, level(player, "strength"));
+    }
+
+    private static int level(Player player, String attribute) {
         Method method = lookup();
         if (method == null) {
             return 0;
         }
         try {
-            Object level = method.invoke(null, player, SKILL);
+            Object level = method.invoke(null, player, attribute);
             return level instanceof Integer value ? value : 0;
         } catch (ReflectiveOperationException | RuntimeException unexpected) {
             // A version of More Attributes that reshaped this method should cost a soft feature, not a crash.
