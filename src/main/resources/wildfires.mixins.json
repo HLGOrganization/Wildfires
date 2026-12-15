@@ -405,6 +405,7 @@
     "tfccc.MoldBlockInventoryMixin"
   ],
   "client": [
+    "siegemachines.HeavyWorkbenchJeiGridMixin",
     "createmetallurgy.DieCastingTableRendererMixin",
     "vintageimprovements.HelveAnimationMixin",
     "create.StellarChainMaterialMixin",
