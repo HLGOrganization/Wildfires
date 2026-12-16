@@ -1,0 +1,35 @@
+{
+  "type": "tfc:heating",
+  "ingredient": {
+    "type": "forge:difference",
+    "base": {
+      "type": "forge:difference",
+      "base": {
+        "item": "wildfires:small_can"
+      },
+      "subtracted": {
+        "type": "forge:partial_nbt",
+        "item": "wildfires:small_can",
+        "nbt": {
+          "BlockStateTag": {
+            "stage": "sealed"
+          }
+        }
+      }
+    },
+    "subtracted": {
+      "type": "forge:partial_nbt",
+      "item": "wildfires:small_can",
+      "nbt": {
+        "BlockStateTag": {
+          "stage": "opened"
+        }
+      }
+    }
+  },
+  "result_fluid": {
+    "fluid": "tfc:metal/cast_iron",
+    "amount": 500
+  },
+  "temperature": 1535
+}

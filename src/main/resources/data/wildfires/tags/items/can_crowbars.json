@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#forge:tools/crowbars",
+      "required": false
+    },
+    {
+      "id": "kubejs:wrought_iron_crowbar",
+      "required": false
+    },
+    {
+      "id": "kubejs:steel_crowbar",
+      "required": false
+    },
+    {
+      "id": "kubejs:black_steel_crowbar",
+      "required": false
+    }
+  ]
+}

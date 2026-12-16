@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "stage=filling": {
+      "model": "wildfires:block/giant_can_unlidded"
+    },
+    "stage=sealed": {
+      "model": "wildfires:block/giant_can"
+    },
+    "stage=opened": {
+      "model": "wildfires:block/giant_can_opened"
+    }
+  }
+}

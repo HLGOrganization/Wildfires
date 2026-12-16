@@ -1,4 +1,11 @@
 {
+  "wildfires.greenhouse.heating": "温室温度：%s°C（加热炉 +%s°C）",
+  "block.wildfires.small_can": "巨型矮罐头",
+  "block.wildfires.giant_can": "巨型罐头",
+  "item.wildfires.can.sealed": "密封的%s",
+  "item.wildfires.can.unlidded": "无盖%s",
+  "item.wildfires.can.press_progress": "封口冲压：%s/%s",
+  "item.wildfires.can.damaged": "损坏的%s",
   "key.categories.wildfires": "野火",
   "key.wildfires.ground_sleep": "原地睡觉（长按）",
   "block.wildfires.leaf_bed": "树叶床",

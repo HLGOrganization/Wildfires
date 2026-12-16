@@ -1,0 +1,22 @@
+{
+  "conditions": [
+    {
+      "type": "forge:item_exists",
+      "item": "kubejs:metal/thin_sheet/wrought_iron"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "A A",
+    "AAA"
+  ],
+  "key": {
+    "A": {
+      "item": "kubejs:metal/thin_sheet/wrought_iron"
+    }
+  },
+  "result": {
+    "item": "wildfires:small_can"
+  }
+}

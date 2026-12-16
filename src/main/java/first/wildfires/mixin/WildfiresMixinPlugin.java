@@ -54,6 +54,15 @@ public class WildfiresMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.startsWith("first.wildfires.mixin.createbits.")) {
+            return isModInstalled("bits_n_bobs");
+        }
+        if (mixinClassName.endsWith(".ModernLifeGreenhouseTemperatureMixin")) {
+            return isModInstalled("firmalife") && isModInstalled("immersiveengineering") && isModInstalled("tfc_modern_life");
+        }
+        if (mixinClassName.endsWith(".ClimateStationHeatingMixin") || mixinClassName.endsWith(".GreenhouseClimateMixin")) {
+            return isModInstalled("firmalife") && isModInstalled("immersiveengineering") && !isModInstalled("tfc_modern_life");
+        }
         if (FIRMALIFE_TEMPERATURE_MIXIN.equals(mixinClassName)) {
             return isModInstalled("firmalife") && hasItemTemperatureStyle();
         }

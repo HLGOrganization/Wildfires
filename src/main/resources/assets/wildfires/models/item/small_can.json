@@ -1,0 +1,11 @@
+{
+  "parent": "wildfires:block/small_can_unlidded",
+  "overrides": [
+    {
+      "predicate": {
+        "wildfires:can_sealed": 1.0
+      },
+      "model": "wildfires:block/small_can"
+    }
+  ]
+}

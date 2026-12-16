@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "stage=filling": {
+      "model": "wildfires:block/small_can_unlidded"
+    },
+    "stage=sealed": {
+      "model": "wildfires:block/small_can"
+    },
+    "stage=opened": {
+      "model": "wildfires:block/small_can_opened"
+    }
+  }
+}

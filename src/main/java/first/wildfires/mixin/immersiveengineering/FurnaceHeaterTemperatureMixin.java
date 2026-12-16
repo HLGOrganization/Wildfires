@@ -1,6 +1,9 @@
 package first.wildfires.mixin.immersiveengineering;
 
 import first.wildfires.compat.create.WoodenCogBurnerTemperatures;
+import first.wildfires.compat.firmalife.GreenhouseHeating;
+import net.minecraft.server.level.ServerLevel;
+import org.spongepowered.asm.mixin.Unique;
 import net.dries007.tfc.common.capabilities.heat.HeatCapability;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,24 +26,42 @@ public abstract class FurnaceHeaterTemperatureMixin {
     private static final float WILDFIRES_MAX_TEMPERATURE = 900.0F;
     private static final int WILDFIRES_ENERGY_PER_TICK = 8;
 
+    @Unique private int wildfires$energyBeforeNativeTick;
+
+    @Inject(method = "tickServer", at = @At("HEAD"), remap = false)
+    private void wildfires$sampleNativeEnergy(CallbackInfo callback) {
+        wildfires$energyBeforeNativeTick = wildfires$energy((BlockEntity) (Object) this);
+    }
+
     @Inject(method = "tickServer", at = @At("TAIL"), remap = false)
     private void wildfires$provideTfcHeat(CallbackInfo callback) {
         BlockEntity blockEntity = (BlockEntity) (Object) this;
         Level level = blockEntity.getLevel();
-        if (level == null || level.isClientSide) {
+        if (!(level instanceof ServerLevel server)) {
             return;
         }
 
         BlockPos position = blockEntity.getBlockPos();
         boolean hasTfcTarget = false;
         for (Direction direction : Direction.values()) {
-            BlockEntity target = level.getBlockEntity(position.relative(direction));
+            BlockPos targetPos = position.relative(direction);
+            if (!level.hasChunkAt(targetPos)) continue;
+            BlockEntity target = level.getBlockEntity(targetPos);
             if (target != null && target.getCapability(HeatCapability.BLOCK_CAPABILITY).isPresent()) {
                 hasTfcTarget = true;
                 break;
             }
         }
-        if (!hasTfcTarget || !wildfires$consumeEnergy(blockEntity, WILDFIRES_ENERGY_PER_TICK)) {
+        boolean inRoom = GreenhouseHeating.isInside(server, position);
+        // Retain the existing 8 FE/t TFC heat path and reuse it for standalone room heating.
+        boolean nativeHeating = inRoom && wildfires$energy(blockEntity) < wildfires$energyBeforeNativeTick;
+        boolean providingTfcHeat = hasTfcTarget
+                && wildfires$consumeEnergy(blockEntity, WILDFIRES_ENERGY_PER_TICK);
+        if (inRoom && (nativeHeating || providingTfcHeat || (!hasTfcTarget
+                && wildfires$consumeEnergy(blockEntity, WILDFIRES_ENERGY_PER_TICK)))) {
+            GreenhouseHeating.recordWork(server, blockEntity);
+        }
+        if (!providingTfcHeat) {
             WoodenCogBurnerTemperatures.graduallyApproach(blockEntity, 0.0F);
             return;
         }
@@ -52,7 +73,8 @@ public abstract class FurnaceHeaterTemperatureMixin {
         }
 
         for (Direction direction : Direction.values()) {
-            HeatCapability.provideHeatTo(level, position.relative(direction), temperature);
+            BlockPos targetPos = position.relative(direction);
+            if (level.hasChunkAt(targetPos)) HeatCapability.provideHeatTo(level, targetPos, temperature);
         }
     }
 
@@ -60,6 +82,11 @@ public abstract class FurnaceHeaterTemperatureMixin {
      * IE keeps this field public, but the mod is optional at compile time. Reflection keeps this
      * mixin safe when an instance of the target class is not available in a development pack.
      */
+    private static int wildfires$energy(BlockEntity blockEntity) {
+        return blockEntity.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY)
+                .map(net.minecraftforge.energy.IEnergyStorage::getEnergyStored).orElse(0);
+    }
+
     private static boolean wildfires$consumeEnergy(BlockEntity blockEntity, int amount) {
         try {
             Field field = blockEntity.getClass().getField("energyStorage");

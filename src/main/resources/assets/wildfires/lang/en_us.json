@@ -1,4 +1,11 @@
 {
+  "wildfires.greenhouse.heating": "Greenhouse temperature: %s°C (furnace heaters +%s°C)",
+  "block.wildfires.small_can": "Small Can",
+  "block.wildfires.giant_can": "Giant Can",
+  "item.wildfires.can.sealed": "Sealed %s",
+  "item.wildfires.can.unlidded": "Unlidded %s",
+  "item.wildfires.can.press_progress": "Seal pressing: %s/%s",
+  "item.wildfires.can.damaged": "Damaged %s",
   "key.categories.wildfires": "Wildfires",
   "key.wildfires.ground_sleep": "Sleep on the ground (hold)",
   "block.wildfires.leaf_bed": "Leaf Bed",

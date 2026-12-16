@@ -1,0 +1,78 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "wildfires:giant_can"
+  },
+  "transitionalItem": {
+    "item": "wildfires:giant_can"
+  },
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "wildfires:giant_can"
+        },
+        {
+          "item": "tfc:metal/sheet/wrought_iron"
+        }
+      ],
+      "results": [
+        {
+          "item": "wildfires:giant_can"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "wildfires:giant_can"
+        }
+      ],
+      "results": [
+        {
+          "item": "wildfires:giant_can"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "wildfires:giant_can"
+        }
+      ],
+      "results": [
+        {
+          "item": "wildfires:giant_can"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "wildfires:giant_can"
+        }
+      ],
+      "results": [
+        {
+          "item": "wildfires:giant_can"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "item": "wildfires:giant_can",
+      "chance": 1.0,
+      "nbt": {
+        "BlockStateTag": {
+          "stage": "sealed"
+        }
+      }
+    }
+  ],
+  "loops": 1
+}
