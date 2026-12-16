@@ -1,3 +1,6 @@
 {
-  "parent": "tfc:item/seeds/barley"
+  "parent": "tfc:item/seeds/barley",
+  "textures": {
+    "layer0": "kubejs:item/weed_seeds"
+  }
 }
