@@ -231,6 +231,11 @@ public class ItemRegister {
     public static final RegistryObject<Item> UnderwaterTurbine =
             Register.register("underwater_turbine", () -> new BlockItem(BlockRegister.UnderwaterTurbine.get(), new Item.Properties()));
 
+    public static final RegistryObject<Item> Guano = Register.register("guano", first.wildfires.item.GuanoItem::new);
+    public static final RegistryObject<Item> GuanoLayer =
+            Register.register("guano_layer", () -> new BlockItem(BlockRegister.GuanoLayer.get(), new Item.Properties()));
+
+    // 仅供旧存档读档使用。
     public static final RegistryObject<Item> SubmarineCore =
             Register.register("submarine_core", () -> new BlockItem(BlockRegister.SubmarineCore.get(), new Item.Properties()));
 

@@ -6,6 +6,8 @@
   "refmap": "wildfires.refmap.json",
   "plugin": "first.wildfires.mixin.WildfiresMixinPlugin",
   "mixins": [
+    "create.PotatoProjectileAmmoMixin",
+    "create.WeedSeedCannonSpreadMixin",
     "tfc.MoldLikeAlloyTargetMixin",
     "mbd2.DynamicGeneratorEnergyOutputMixin",
     "tfc.LavaSolidificationMixin",
@@ -25,7 +27,6 @@
     "firmalife.ModernLifeGreenhouseTemperatureMixin",
     "tfc.GreenhouseClimateMixin",
     "aquaculture.FishDataMixin",
-    "alex.GuanoLayerBlockMixin",
     "create.AllGuiTexturesAccessor",
     "create.AllGuiTexturesMixin",
     "create.AttributeFilterItemStackMixin",
@@ -395,7 +396,6 @@
      *   network.SupplementariesCreditsMixin            - remote credits document
      */
     "network.AdAstraStationsMixin",
-    "network.AlexsCavesConflictsMixin",
     "network.CitadelPatreonMixin",
     "network.ExposureSupportersMixin",
     "network.FancyToastsCreditsMixin",

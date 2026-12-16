@@ -51,7 +51,7 @@ public final class NetworkGuardTargetsSelfTest {
 
     static {
         EXPECTED.put("AdAstraStationsMixin", "ad_astra");
-        EXPECTED.put("AlexsCavesConflictsMixin", "alexscaves");
+        // Alex 的洞穴接入停用，不应再注册该网络补丁。
         EXPECTED.put("CitadelPatreonMixin", "citadel");
         EXPECTED.put("ExposureSupportersMixin", "exposure");
         EXPECTED.put("FancyToastsCreditsMixin", "fancytoasts");

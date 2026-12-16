@@ -1,7 +1,9 @@
 package first.wildfires.mixin.minecraft;
 
-import com.github.alexmodguy.alexscaves.server.block.GuanoLayerBlock;
-import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
+// import com.github.alexmodguy.alexscaves.server.block.GuanoLayerBlock;
+import first.wildfires.block.WildfiresGuanoLayerBlock;
+// import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
+import first.wildfires.register.ItemRegister;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -32,13 +34,13 @@ public abstract class WaterFluidMixin {
     private void wildfires$dropGuanoLayer(LevelAccessor level, BlockPos pos, BlockState state,
                                           net.minecraft.core.Direction direction, FluidState fluidState,
                                           CallbackInfo ci) {
-        if (state.getBlock() instanceof GuanoLayerBlock && level instanceof Level actualLevel
+        if (state.getBlock() instanceof WildfiresGuanoLayerBlock && level instanceof Level actualLevel
                 && fluidState.getType().is(FluidTags.WATER)
                 && !actualLevel.isClientSide()) {
             int layers = state.hasProperty(SnowLayerBlock.LAYERS)
                     ? state.getValue(SnowLayerBlock.LAYERS)
                     : 1;
-            Block.popResource(actualLevel, pos, new ItemStack(ACItemRegistry.GUANO.get(), layers));
+            Block.popResource(actualLevel, pos, new ItemStack(ItemRegister.Guano.get(), layers));
             level.setBlock(pos, fluidState.createLegacyBlock(), 3);
             ci.cancel();
         }
