@@ -125,12 +125,14 @@ public final class CampBedSpawns extends SavedData {
         return isFire(state) ? safeFireSide(level, pos) : Optional.empty();
     }
 
-    static boolean bindNearestFire(ServerPlayer player, BlockPos head, boolean mustBeLit, boolean notify) {
-        BlockPos fire = nearestFire(player.serverLevel(), head, mustBeLit);
-        return fire != null && bind(player, fire, notify);
+    static void bindNearestLitFire(ServerPlayer player, BlockPos head) {
+        BlockPos fire = nearestLitFire(player.serverLevel(), head);
+        if (fire != null) {
+            bind(player, fire, true);
+        }
     }
 
-    private static @Nullable BlockPos nearestFire(ServerLevel level, BlockPos head, boolean mustBeLit) {
+    private static @Nullable BlockPos nearestLitFire(ServerLevel level, BlockPos head) {
         BlockPos nearest = null;
         double best = FIRE_RADIUS * FIRE_RADIUS + 1;
         for (BlockPos pos : BlockPos.betweenClosed(head.offset(-FIRE_RADIUS, -FIRE_RADIUS, -FIRE_RADIUS),
@@ -140,7 +142,7 @@ public final class CampBedSpawns extends SavedData {
                 continue;
             }
             BlockState state = level.getBlockState(pos);
-            if (isFire(state) && (!mustBeLit || isLit(state))) {
+            if (isFire(state) && isLit(state)) {
                 nearest = pos.immutable();
                 best = distance;
             }

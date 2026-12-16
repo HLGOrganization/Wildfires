@@ -1,4 +1,6 @@
 {
+  "message.wildfires.hide_bedroll.broken": "兽皮卷铺盖坏了。双手分别拿粗制皮草和针，右键修补。",
+  "message.wildfires.hide_bedroll.repaired": "兽皮卷铺盖已修好。",
   "wildfires.greenhouse.heating": "温室温度：%s°C（加热炉 +%s°C）",
   "block.wildfires.small_can": "巨型矮罐头",
   "block.wildfires.giant_can": "巨型罐头",

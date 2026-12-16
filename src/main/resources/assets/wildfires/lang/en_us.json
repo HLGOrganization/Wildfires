@@ -1,4 +1,6 @@
 {
+  "message.wildfires.hide_bedroll.broken": "The hide bedroll is worn out. Hold primitive insulation and a sewing needle, one in each hand, and use the bedroll.",
+  "message.wildfires.hide_bedroll.repaired": "Hide bedroll repaired.",
   "wildfires.greenhouse.heating": "Greenhouse temperature: %s°C (furnace heaters +%s°C)",
   "block.wildfires.small_can": "Small Can",
   "block.wildfires.giant_can": "Giant Can",

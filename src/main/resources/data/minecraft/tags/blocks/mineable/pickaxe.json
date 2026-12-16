@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
+    "wildfires:small_can",
+    "wildfires:giant_can",
     "wildfires:die_casting_machine",
     "wildfires:granite_millstone",
     "wildfires:diorite_millstone",

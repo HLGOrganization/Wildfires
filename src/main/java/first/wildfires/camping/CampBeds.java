@@ -109,10 +109,8 @@ public final class CampBeds {
         if (SleepComfort.hasExtremeTemperature(player)) {
             SleepComfort.applyWakePenalty(player, SleepComfort.HARD_FLOOR_PENALTY * SleepComfort.TEMPERATURE_PENALTY_MULTIPLIER);
         }
-        if (!CampBedSpawns.bindNearestFire(player, head, bed.isLeafBed(), true) && !bed.isLeafBed()) {
-            CampBedSpawns.bind(player, head, true);
-        }
         if (bed.isLeafBed()) {
+            CampBedSpawns.bindNearestLitFire(player, head);
             Block leaves = ForgeRegistries.BLOCKS.getValue(ResourceLocation.fromNamespaceAndPath("tfc", "wood/fallen_leaves/oak"));
             if (leaves != null) {
                 var particle = new BlockParticleOption(ParticleTypes.BLOCK, leaves.defaultBlockState());

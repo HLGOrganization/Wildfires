@@ -2,13 +2,17 @@ package first.wildfires.camping;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -28,13 +32,18 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 public final class CampBedBlock extends BedBlock {
     static final int MAX_SLEEPS = 8;
-    private static final IntegerProperty WEAR = IntegerProperty.create("wear", 0, MAX_SLEEPS - 1);
+    private static final IntegerProperty WEAR = IntegerProperty.create("wear", 0, MAX_SLEEPS);
+    private static final ResourceLocation PATCH = ResourceLocation.fromNamespaceAndPath("kubejs", "primitive_insulation");
+    private static final TagKey<Item> SEWING_NEEDLES = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath("tfc", "sewing_needles"));
+    private static final int REPAIR_NEEDLE_WEAR = 10;
     private static final VoxelShape SHAPE = box(0, 0, 0, 16, 4, 16);
     private final boolean leafBed;
 
@@ -83,7 +92,7 @@ public final class CampBedBlock extends BedBlock {
                 || !level.getBlockState(foot.relative(direction)).canBeReplaced()) {
             return null;
         }
-        int wear = Math.min(context.getItemInHand().getDamageValue(), MAX_SLEEPS - 1);
+        int wear = Math.min(context.getItemInHand().getDamageValue(), MAX_SLEEPS);
         return defaultBlockState().setValue(FACING, direction).setValue(WEAR, wear);
     }
 
@@ -143,17 +152,66 @@ public final class CampBedBlock extends BedBlock {
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
-        if (!leafBed && !player.isShiftKeyDown() && player instanceof ServerPlayer serverPlayer) {
-            BlockPos head = state.getValue(PART) == BedPart.HEAD ? pos : pos.relative(state.getValue(FACING));
+        if (!leafBed) {
+            Direction facing = state.getValue(FACING);
+            BlockPos head = state.getValue(PART) == BedPart.HEAD ? pos : pos.relative(facing);
+            BlockPos foot = head.relative(facing.getOpposite());
             BlockState headState = level.getBlockState(head);
-            boolean daytime = level.isDay();
-            if (headState.is(this) && headState.getValue(PART) == BedPart.HEAD
-                    && CampBedSpawns.bindNearestFire(serverPlayer, head, false, !daytime) && daytime) {
-                serverPlayer.displayClientMessage(Component.translatable("block.minecraft.set_spawn"), true);
-                return InteractionResult.CONSUME;
+            if (headState.is(this) && headState.getValue(PART) == BedPart.HEAD) {
+                if (tryRepair(level, player, hand, head, foot, facing, headState)) {
+                    return InteractionResult.sidedSuccess(level.isClientSide);
+                }
+                if (hand == InteractionHand.MAIN_HAND && !player.isShiftKeyDown()
+                        && player instanceof ServerPlayer serverPlayer
+                        && level.getBlockState(foot).is(this)
+                        && level.getBlockState(foot).getValue(PART) == BedPart.FOOT
+                        && level.getBlockState(foot).getValue(FACING) == facing
+                        && level.mayInteract(player, head) && level.mayInteract(player, foot)) {
+                    boolean daytime = level.isDay();
+                    boolean broken = headState.getValue(WEAR) == MAX_SLEEPS;
+                    if (CampBedSpawns.bind(serverPlayer, head, !daytime || broken) && daytime && !broken) {
+                        player.displayClientMessage(Component.translatable("block.minecraft.set_spawn"), true);
+                        return InteractionResult.CONSUME;
+                    }
+                }
+                if (headState.getValue(WEAR) == MAX_SLEEPS) {
+                    if (!level.isClientSide) {
+                        player.displayClientMessage(Component.translatable("message.wildfires.hide_bedroll.broken"), true);
+                    }
+                    return InteractionResult.sidedSuccess(level.isClientSide);
+                }
             }
         }
         return super.use(state, level, pos, player, hand, hit);
+    }
+
+    private boolean tryRepair(Level level, Player player, InteractionHand hand, BlockPos head, BlockPos foot,
+                              Direction facing, BlockState headState) {
+        // A single main-hand interaction inspects both hands; either item may be in either hand.
+        if (hand != InteractionHand.MAIN_HAND || headState.getValue(WEAR) == 0
+                || !isPackablePart(headState, facing, BedPart.HEAD)
+                || !isPackablePart(level.getBlockState(foot), facing, BedPart.FOOT)
+                || !level.mayInteract(player, head) || !level.mayInteract(player, foot)) {
+            return false;
+        }
+        ItemStack main = player.getMainHandItem();
+        ItemStack off = player.getOffhandItem();
+        boolean patchInMain = PATCH.equals(ForgeRegistries.ITEMS.getKey(main.getItem())) && off.is(SEWING_NEEDLES);
+        boolean patchInOff = PATCH.equals(ForgeRegistries.ITEMS.getKey(off.getItem())) && main.is(SEWING_NEEDLES);
+        if (!patchInMain && !patchInOff) {
+            return false;
+        }
+        if (!level.isClientSide) {
+            setWear(level, head, headState, 0);
+            if (!player.getAbilities().instabuild) {
+                (patchInMain ? main : off).shrink(1);
+                InteractionHand needleHand = patchInMain ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+                player.getItemInHand(needleHand).hurtAndBreak(REPAIR_NEEDLE_WEAR, player,
+                        holder -> holder.broadcastBreakEvent(needleHand));
+            }
+            player.displayClientMessage(Component.translatable("message.wildfires.hide_bedroll.repaired"), true);
+        }
+        return true;
     }
 
     private boolean isPackablePart(BlockState state, Direction facing, BedPart part) {
@@ -172,11 +230,10 @@ public final class CampBedBlock extends BedBlock {
     }
 
     void wear(Level level, BlockPos head, BlockState state) {
-        int damage = state.getValue(WEAR) + 1;
-        if (damage == MAX_SLEEPS) {
-            removePair(level, head, state);
-            return;
-        }
+        setWear(level, head, state, Math.min(MAX_SLEEPS, state.getValue(WEAR) + 1));
+    }
+
+    private void setWear(Level level, BlockPos head, BlockState state, int damage) {
         level.setBlock(head, state.setValue(WEAR, damage), UPDATE_ALL);
         BlockPos foot = head.relative(state.getValue(FACING).getOpposite());
         BlockState other = level.getBlockState(foot);
