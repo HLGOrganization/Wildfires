@@ -1,0 +1,25 @@
+{
+  "damage": 3,
+  "items": [
+    "tfc:food/snowberry",
+    "tfc:food/raspberry",
+    "tfc:food/gooseberry",
+    "tfc:food/elderberry",
+    "tfc:food/cranberry",
+    "tfc:food/cloudberry",
+    "tfc:food/bunchberry",
+    "tfc:food/blueberry",
+    "tfc:food/blackberry",
+    "tfc:food/olive",
+    "tfc:food/cherry",
+    "tfc:food/wintergreen_berry",
+    "tfc:food/strawberry"
+  ],
+  "knockback": 0.1,
+  "render_mode": {
+    "type": "create:tumble"
+  },
+  "sound_pitch": 1.25,
+  "split": 3,
+  "velocity_multiplier": 1.05
+}

@@ -6,6 +6,8 @@
   "refmap": "wildfires.refmap.json",
   "plugin": "first.wildfires.mixin.WildfiresMixinPlugin",
   "mixins": [
+    "create.PotatoProjectileAmmoMixin",
+    "create.WeedSeedCannonSpreadMixin",
     "tfc.MoldLikeAlloyTargetMixin",
     "mbd2.DynamicGeneratorEnergyOutputMixin",
     "tfc.LavaSolidificationMixin",

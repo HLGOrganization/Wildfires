@@ -21,7 +21,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -54,6 +59,26 @@ public final class WeedSeeds {
         event.register(ForgeRegistries.Keys.ITEMS, SEED, () ->
             new BlockItem(Objects.requireNonNull(ForgeRegistries.BLOCKS.getValue(SEED)), new Item.Properties()));
         event.register(ForgeRegistries.Keys.ITEMS, WORM, () -> new Item(new Item.Properties()));
+    }
+
+    public static boolean isSeedItem(ItemStack stack) {
+        return SEED.equals(ForgeRegistries.ITEMS.getKey(stack.getItem()));
+    }
+
+    public static boolean tryPlantProjectile(ServerLevel level, Entity owner, ItemStack seed, BlockHitResult hit) {
+        if (!isSeedItem(seed) || !(owner instanceof Player player)
+            || hit.getDirection() != Direction.UP) return false;
+        BlockPos ground = hit.getBlockPos();
+        BlockPos pos = ground.above();
+        if (level.isOutsideBuildHeight(pos) || !level.hasChunkAt(pos) || !level.mayInteract(player, ground)
+            || !level.mayInteract(player, pos) || !level.getBlockState(pos).isAir()
+            || !(seed.getItem() instanceof BlockItem blockItem)
+            || !blockItem.getBlock().defaultBlockState().canSurvive(level, pos)) return false;
+        // Use the ordinary placement path, including Forge placement hooks and adventure restrictions.
+        ItemStack toPlant = seed.copyWithCount(1);
+        UseOnContext context = new UseOnContext(level, player, InteractionHand.MAIN_HAND, toPlant, hit) {};
+        // A protection plugin can deny placement without changing the world.
+        return toPlant.useOn(context).consumesAction() && level.getBlockState(pos).is(blockItem.getBlock());
     }
 
     static final class Rules {

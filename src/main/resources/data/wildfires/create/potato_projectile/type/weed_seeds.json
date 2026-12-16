@@ -1,0 +1,13 @@
+{
+  "items": "kubejs:weed_seeds",
+  "damage": 1,
+  "split": 3,
+  "knockback": 0.0,
+  "reload_ticks": 4,
+  "velocity_multiplier": 3.5,
+  "render_mode": {
+    "type": "create:toward_motion",
+    "spin": 0.0,
+    "sprite_angle_offset": 0
+  }
+}

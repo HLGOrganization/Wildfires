@@ -1,0 +1,36 @@
+{
+  "damage": 5,
+  "items": [
+    "alexsmobs:banana",
+    "tfc:food/green_apple",
+    "tfc:food/lemon",
+    "tfc:food/orange",
+    "tfc:food/peach",
+    "tfc:food/plum",
+    "tfc:food/red_apple",
+    "tfc:food/pumpkin_chunks",
+    "tfc:food/melon_slice",
+    "tfc:food/cattail_root",
+    "tfc:food/red_bell_pepper",
+    "tfc:food/potato",
+    "tfc:food/onion",
+    "tfc:food/green_bell_pepper",
+    "tfc:food/green_bean",
+    "tfc:food/garlic",
+    "tfc:food/carrot",
+    "tfc:food/cabbage",
+    "tfc:food/beet",
+    "tfc:food/taro_root",
+    "tfc:food/yellow_bell_pepper",
+    "tfc:food/tomato",
+    "tfc:food/squash",
+    "tfc:food/sugarcane",
+    "tfc:food/soybean"
+  ],
+  "knockback": 1.5,
+  "reload_ticks": 15,
+  "render_mode": {
+    "type": "create:tumble"
+  },
+  "velocity_multiplier": 1.25
+}
