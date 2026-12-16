@@ -424,6 +424,7 @@
   ],
   "client": [
     "client.EncumbranceFovMixin",
+    "tfe.LogPileModelBakeMixin",
     "createbits.GearChainPreviewMixin",
     "createbits.GearChainRendererMixin",
     "createbits.GearChainFlywheelMixin",
