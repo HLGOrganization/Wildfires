@@ -6,6 +6,7 @@
   "refmap": "wildfires.refmap.json",
   "plugin": "first.wildfires.mixin.WildfiresMixinPlugin",
   "mixins": [
+    "tfc.LavaSolidificationMixin",
     "createbits.GearChainStressMixin",
     "createbits.GearChainTargetsMixin",
     "createbits.GearChainPacketMixin",
@@ -420,6 +421,7 @@
     "tfccc.MoldBlockInventoryMixin"
   ],
   "client": [
+    "client.EncumbranceFovMixin",
     "createbits.GearChainPreviewMixin",
     "createbits.GearChainRendererMixin",
     "createbits.GearChainFlywheelMixin",

@@ -550,7 +550,16 @@ tasks.register('spawnEggPreviewRulesSelfTest', JavaExec) {
     mainClass = 'first.wildfires.client.spawnegg.SpawnEggPreviewRulesSelfTest'
 }
 
+tasks.register('encumbranceFovSelfTest', JavaExec) {
+    group = 'verification'
+    description = 'Checks that equipment load is ignored by the camera without altering gameplay speed.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'first.wildfires.client.EncumbranceFovSelfTest'
+}
+
 tasks.named('check').configure {
+    dependsOn tasks.named('encumbranceFovSelfTest')
     dependsOn tasks.named('celestialMathSelfTest'), tasks.named('celestialClientSelfTest'),
             tasks.named('calendarRateSelfTest'), tasks.named('spaceCoreSelfTest'),
             tasks.named('spacePersistenceSelfTest'), tasks.named('spaceObservationSelfTest'),
