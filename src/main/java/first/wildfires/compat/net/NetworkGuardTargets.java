@@ -57,7 +57,7 @@ public final class NetworkGuardTargets {
     static {
         Map<String, String> guards = new LinkedHashMap<>();
         guards.put("AdAstraStationsMixin", "ad_astra");
-        guards.put("AlexsCavesConflictsMixin", "alexscaves");
+        // 停用 Alex 洞穴接入：guards.put("AlexsCavesConflictsMixin", "alexscaves");
         guards.put("CitadelPatreonMixin", "citadel");
         guards.put("ExposureSupportersMixin", "exposure");
         guards.put("FancyToastsCreditsMixin", "fancytoasts");

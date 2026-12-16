@@ -1,4 +1,6 @@
 {
+  "block.wildfires.guano_layer": "Manure Pile",
+  "item.wildfires.guano": "Manure",
   "message.wildfires.hide_bedroll.broken": "The hide bedroll is worn out. Hold primitive insulation and a sewing needle, one in each hand, and use the bedroll.",
   "message.wildfires.hide_bedroll.repaired": "Hide bedroll repaired.",
   "wildfires.greenhouse.heating": "Greenhouse temperature: %s°C (furnace heaters +%s°C)",

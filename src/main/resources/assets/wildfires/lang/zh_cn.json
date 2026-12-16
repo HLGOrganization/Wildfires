@@ -1,4 +1,6 @@
 {
+  "block.wildfires.guano_layer": "粪便堆",
+  "item.wildfires.guano": "粪便",
   "message.wildfires.hide_bedroll.broken": "兽皮卷铺盖坏了。双手分别拿粗制皮草和针，右键修补。",
   "message.wildfires.hide_bedroll.repaired": "兽皮卷铺盖已修好。",
   "wildfires.greenhouse.heating": "温室温度：%s°C（加热炉 +%s°C）",

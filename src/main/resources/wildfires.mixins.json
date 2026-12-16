@@ -25,7 +25,6 @@
     "firmalife.ModernLifeGreenhouseTemperatureMixin",
     "tfc.GreenhouseClimateMixin",
     "aquaculture.FishDataMixin",
-    "alex.GuanoLayerBlockMixin",
     "create.AllGuiTexturesAccessor",
     "create.AllGuiTexturesMixin",
     "create.AttributeFilterItemStackMixin",
@@ -395,7 +394,6 @@
      *   network.SupplementariesCreditsMixin            - remote credits document
      */
     "network.AdAstraStationsMixin",
-    "network.AlexsCavesConflictsMixin",
     "network.CitadelPatreonMixin",
     "network.ExposureSupportersMixin",
     "network.FancyToastsCreditsMixin",

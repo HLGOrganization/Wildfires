@@ -390,7 +390,10 @@ public class BlockRegister {
                 return new WrenchableDirectionalBlock(properties, north, east, south, west);
             });
 
-    // 潜艇核心
+    public static final RegistryObject<WildfiresGuanoLayerBlock> GuanoLayer =
+            Register.register("guano_layer", WildfiresGuanoLayerBlock::new);
+
+    // 停用潜艇组装；保留潜艇核心的旧 ID 以免加载旧存档时丢块。
     public static final RegistryObject<Block> SubmarineCore = Register.register("submarine_core", () -> {
         BlockBehaviour.Properties properties = BlockBehaviour.Properties.of()
                 .sound(SoundType.COPPER)

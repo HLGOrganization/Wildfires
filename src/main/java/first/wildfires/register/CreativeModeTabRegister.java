@@ -52,8 +52,8 @@ public class CreativeModeTabRegister {
                 ItemRegister.GyrodynePropeller.get(),
                 ItemRegister.DoubleWing.get(),
                 ItemRegister.AirshipSlats.get(),
-                ItemRegister.UnderwaterTurbine.get(),
-                ItemRegister.SubmarineCore.get()
+                ItemRegister.UnderwaterTurbine.get()
+                // ItemRegister.SubmarineCore.get() 已停用。
         );
         registers.pop();
         registers.push(new CreativeModeTabRegister.TabSection(1, Wildfires.rl("textures/item/banner/default_banner.png"), new AnimInfo(18, 1, 1)));
@@ -64,6 +64,7 @@ public class CreativeModeTabRegister {
                     return location != null
                             && location.getNamespace().equals(Wildfires.MODID)
                             && item != ItemRegister.GrassSlab.get()
+                            && item != ItemRegister.SubmarineCore.get()
                             && !registers.contains(item);
                 })
                 .sorted(Comparator
