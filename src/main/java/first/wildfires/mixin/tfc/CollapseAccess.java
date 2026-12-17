@@ -31,6 +31,9 @@ public interface CollapseAccess {
     @Accessor("nextPositions")
     List<BlockPos> wildfires$getNextPositions();
 
+    @Accessor("nextPositions")
+    void wildfires$setNextPositions(List<BlockPos> positions);
+
     @Accessor("radiusSquared")
     double wildfires$getRadiusSquared();
 

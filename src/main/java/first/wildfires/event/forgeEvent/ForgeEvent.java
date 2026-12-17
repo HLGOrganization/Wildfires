@@ -14,7 +14,6 @@ import first.wildfires.compat.tfc.AnvilInsertRules;
 import first.wildfires.compat.tfc.CompassStackRules;
 import first.wildfires.compat.tfc.IgnitionInterrupt;
 import first.wildfires.compat.tfc.Quenching;
-import first.wildfires.register.SoundRegister;
 import first.wildfires.register.AttributeRegister;
 import first.wildfires.register.BlockRegister;
 import first.wildfires.register.ItemRegister;
@@ -29,14 +28,11 @@ import net.dries007.tfc.common.capabilities.food.FoodCapability;
 import net.dries007.tfc.common.capabilities.heat.HeatCapability;
 import net.dries007.tfc.common.entities.livestock.TFCAnimalProperties;
 import net.dries007.tfc.common.items.IngotItem;
-import net.dries007.tfc.common.items.TFCItems;
-import net.dries007.tfc.util.Metal;
 import net.dries007.tfc.util.Helpers;
 import net.dries007.tfc.util.events.StartFireEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -436,31 +432,9 @@ public class ForgeEvent {
 		ItemStack itemStack = itemEntity.getItem();
 		// 入水即淬火：泡在水 / 雨 / 气泡柱里，且够热、是工具头。木桶里那一份走桶自己的 tick，两条路
 		// 共用 {@link Quenching} 里的同一套规则（水、阈值、裂纹档），免得两边漂移。
-		if (!itemEntity.level().isClientSide() && itemEntity.isInWaterRainOrBubble() && Quenching.canQuench(itemStack)) {
+		if (!itemEntity.level().isClientSide() && Quenching.isToolHead(itemStack)
+				&& itemEntity.isInWaterRainOrBubble() && Quenching.canQuench(itemStack)) {
 			Quenching.quench(itemStack);
-		}
-	}
-
-	@SubscribeEvent
-	public static void metalPipeSound(ItemEntityTickEvent.Post event) {
-		ItemEntity itemEntity = event.getItemEntity();
-		Level level = itemEntity.level();
-		ItemStack item = itemEntity.getItem();
-		if (!level.isClientSide() && item.is(TFCItems.METAL_ITEMS.get(Metal.Default.STEEL).get(Metal.ItemType.ROD).get())) {
-			CompoundTag tag = itemEntity.getPersistentData();
-			boolean onGround = itemEntity.onGround();
-			boolean lastOnGround = tag.getBoolean("lastOnGround");
-			if (onGround && !lastOnGround) {
-				WildfiresUtil.playSound(
-						level,
-						itemEntity.blockPosition(),
-						SoundRegister.MetalPipe.get(),
-						SoundSource.BLOCKS
-				);
-			}
-			if (onGround != lastOnGround) {
-				tag.putBoolean("lastOnGround", onGround);
-			}
 		}
 	}
 

@@ -4,8 +4,12 @@ import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.blockentities.BarrelBlockEntity;
 import net.dries007.tfc.common.capabilities.heat.HeatCapability;
 import net.dries007.tfc.common.capabilities.heat.IHeat;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -37,6 +41,7 @@ public final class Quenching {
 
     /** The value the crack marks start at, one point per tick in water. */
     public static final int CRACK_THRESHOLD = 325;
+    private static final TagKey<Item> TOOL_HEAD = TagKey.create(Registries.ITEM, new ResourceLocation("kubejs", "tool_head"));
 
     private Quenching() {
     }
@@ -53,12 +58,16 @@ public final class Quenching {
         return fluid.isSource() && isQuenchWater(fluid.getType());
     }
 
+    /** Fast filter for the drop tick before doing any weather or fluid queries. */
+    public static boolean isToolHead(ItemStack stack) {
+        return stack.is(TOOL_HEAD);
+    }
+
     /** Whether this stack is hot enough, and of the kind that takes a quench, right now. */
     public static boolean canQuench(ItemStack stack) {
+        if (!isToolHead(stack)) return false;
         IHeat heat = HeatCapability.get(stack);
-        return heat != null
-                && heat.getTemperature() >= heat.getWorkingTemperature() * 0.6
-                && stack.getTags().anyMatch(tag -> tag.location().toString().equals("kubejs:tool_head"));
+        return heat != null && heat.getTemperature() >= heat.getWorkingTemperature() * 0.6;
     }
 
     /**

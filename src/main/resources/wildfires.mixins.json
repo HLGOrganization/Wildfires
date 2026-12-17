@@ -153,6 +153,12 @@
     "minecraft.ShearsItemMixin",
     "minecraft.WaterFluidMixin",
     "minecraft.ItemEntityMixin",
+    "minecraft.DropCollisionQueryMixin",
+    "minecraft.DropMovementMixin",
+    "minecraft.DropRestMixin",
+    "minecraft.DropSectionMixin",
+    "minecraft.DropFluidMixin",
+    "minecraft.DropCollisionSectionMixin",
     "minecraft.ItemStackMixin",
     "minecraft.ItemArmorValueMixin",
     "minecraft.AbstractContainerMenuMixin",
@@ -229,9 +235,15 @@
      * still loads without TFC; require = 1 makes a renamed method fail at start-up instead of dropping the
      * change silently.
      */
+    "tfc.SupportQueryMixin",
     "tfc.CollapseAccess",
+    "tfc.CollapseProgressMixin",
+    "tfc.CollapseStartMixin",
     "tfc.CollapseRecipeLoadCheckMixin",
     "tfc.WorldTrackerCollapseMixin",
+    "tfc.TFCLeavesBlockMixin",
+    "tfc.GrassTickMixin",
+    "minecraft.SpawnReadMixin",
     "sacombat.BackpackSlotMixin",
     "sacombat.BackpackMenuGeometryAccessor",
     "sacombat.BackpackPanelMenuMixin",
@@ -423,6 +435,8 @@
     "tfccc.MoldBlockInventoryMixin"
   ],
   "client": [
+    "tfc.JadeSupportMixin",
+    "tfc.SupportChangeMixin",
     "client.EncumbranceFovMixin",
     "tfe.LogPileModelBakeMixin",
     "createbits.GearChainPreviewMixin",
@@ -493,7 +507,6 @@
     "tfc.ClientCalendarRateMixin",
     "tfc.FruitTreeLeavesBlockMixin",
     "tfc.JavelinModelMixin",
-    "tfc.TFCLeavesBlockMixin",
     "tooltipoverhaul.TooltipOverhaulCategorySidebarMixin",
     "tooltipoverhaul.TooltipOverhaulConfigPanelMixin",
     "tooltipoverhaul.TooltipOverhaulEntryRowMixin",

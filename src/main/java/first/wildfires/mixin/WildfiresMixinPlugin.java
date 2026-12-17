@@ -6,10 +6,15 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.TypeInsnNode;
+import org.objectweb.asm.tree.VarInsnNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
+import java.io.IOException;
 import java.nio.file.Files;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 
 import java.util.List;
 import java.util.Set;
@@ -54,6 +59,19 @@ public class WildfiresMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.endsWith(".TFCLeavesBlockMixin")) {
+            return verified("tfc", "net/dries007/tfc/common/blocks/wood/TFCLeavesBlock",
+                    "daba0b784c1a3eacc5c3206ec4e700c0a4b8d9ca17790d5cb413b02ba3b5e5bb");
+        }
+        if (mixinClassName.endsWith(".GrassTickMixin")) {
+            return verified("tfc", "net/dries007/tfc/common/blocks/soil/ConnectedGrassBlock",
+                    "2ab36a202335a00411487eb1831d28fd47f0e5f12b41bc743fd5d0071d53a065")
+                    && verified("tfc", "net/dries007/tfc/common/blocks/soil/IGrassBlock",
+                    "09e88628b27239a60583e11eb043a359504d0a82c9217c9360243cb18f1a18c0");
+        }
+        if (mixinClassName.equals("first.wildfires.mixin.minecraft.DropFluidMixin")) {
+            return supportsDropFluid();
+        }
         if (mixinClassName.startsWith("first.wildfires.mixin.createbits.")) {
             return isModInstalled("bits_n_bobs");
         }
@@ -93,7 +111,75 @@ public class WildfiresMixinPlugin implements IMixinConfigPlugin {
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
         if (FIRMALIFE_TEMPERATURE_MIXIN.equals(mixinClassName)) {
             updateItemTemperatureStyle(targetClass);
+        } else if (mixinClassName.endsWith(".SpawnReadMixin")
+                && verified("tfe", "com/newterraearth/tfe/mixin/NaturalSpawnerMixin",
+                "1a9bb99301ff424d2daa7e890cf174415600316927bc9e082f7482461b5ba514")) {
+            reuseAquaticHeightmaps(targetClass);
         }
+    }
+
+    private static boolean verified(String mod, String name, String expected) {
+        try {
+            var mods = LoadingModList.get();
+            var file = mods == null ? null : mods.getModFileById(mod);
+            if (file == null) return false;
+            byte[] bytes = Files.readAllBytes(file.getFile().findResource(name + ".class"));
+            if (expected.equals(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes)))) {
+                return true;
+            }
+        } catch (IOException | NoSuchAlgorithmException | RuntimeException ignored) {
+            // Never load a mixin target from the plugin.
+        }
+        System.out.println("[Wildfires] Keeping original implementation of " + name);
+        return false;
+    }
+
+    // TFE owns the redirect on spawnCategoryForChunk. Do not install a competing
+    // redirect. Only adapt its two height reads after the verified handler is merged.
+    private static void reuseAquaticHeightmaps(ClassNode node) {
+        String level = "net/minecraft/world/level/Level";
+        String chunk = "Lnet/minecraft/world/level/chunk/LevelChunk;";
+        String height = "Lnet/minecraft/world/level/levelgen/Heightmap$Types;II";
+        for (var method : node.methods) {
+            if ((method.access & Opcodes.ACC_STATIC) == 0
+                    || !method.name.endsWith("tfe$getRandomPosWithinForAquaticCategories")
+                    || !method.desc.startsWith("(L" + level + ";" + chunk)
+                    || !method.desc.endsWith(")Lnet/minecraft/core/BlockPos;")) continue;
+            var reads = new java.util.ArrayList<MethodInsnNode>(2);
+            for (var insn : method.instructions) {
+                if (insn instanceof MethodInsnNode call && call.getOpcode() == Opcodes.INVOKEVIRTUAL
+                        && level.equals(call.owner) && ("m_6924_".equals(call.name) || "getHeight".equals(call.name))
+                        && ("(" + height + ")I").equals(call.desc)) reads.add(call);
+            }
+            if (reads.size() != 2) return;
+            for (var call : reads) {
+                method.instructions.insertBefore(call, new VarInsnNode(Opcodes.ALOAD, 1));
+                method.instructions.set(call, new MethodInsnNode(Opcodes.INVOKESTATIC,
+                        "first/wildfires/compat/minecraft/EcologyReads", "height",
+                        "(L" + level + ";" + height + chunk + ")I", false));
+            }
+            method.maxStack++;
+            System.out.println("[Wildfires] Reusing TFE aquatic spawn heightmaps");
+            return;
+        }
+    }
+
+    // Only the verified ItemPhysic 1.8.17 implementation has the known scan radius
+    // and dry-path side effects. Inspect the raw class without loading the target.
+    private static boolean supportsDropFluid() {
+        try {
+            var mods = LoadingModList.get();
+            var file = mods == null ? null : mods.getModFileById("itemphysic");
+            if (file == null) return false;
+            var path = file.getFile().findResource("team/creative/itemphysic/server/ItemPhysicServer.class");
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(path));
+            if ("5c81c80c916916664d7d8666083340e5d8abc607a87b5b05e1ed499b59879399"
+                    .equals(HexFormat.of().formatHex(digest))) return true;
+        } catch (IOException | NoSuchAlgorithmException | RuntimeException unavailable) {
+            // Optional optimization. Fall through to the original fluid implementation.
+        }
+        System.out.println("[Wildfires] Unverified ItemPhysic implementation; using its native fluid checks.");
+        return false;
     }
 
     private static boolean hasItemTemperatureStyle() {
