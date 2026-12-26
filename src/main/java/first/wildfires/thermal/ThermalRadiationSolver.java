@@ -25,6 +25,18 @@ final class ThermalRadiationSolver {
     private ThermalRadiationSolver() {
     }
 
+    static final float MAX_DISTANCE = 10F;
+
+    static float fuelRadiation(float fuel) {
+        return Float.isFinite(fuel) && fuel > 0F ? fuel / 50F : 0F;
+    }
+
+    // One block is one metre. A single face reaches half strength at four metres.
+    static double viewFactor(double distance, double area, double cosine) {
+        if (distance > MAX_DISTANCE || cosine <= 0D) return 0D;
+        return Math.min(1D, area * cosine / (1D + distance * distance / 16D));
+    }
+
     static float sample(ServerLevel level, ThermalWorldManager manager, ServerPlayer player,
                         BlockPos targetPosition, float airTemperature) {
         if (!ThermalConfig.radiationEnabled()) {
@@ -39,7 +51,6 @@ final class ThermalRadiationSolver {
                 ? Vec3.atCenterOf(targetPosition)
                 : new Vec3(player.getX(), player.getBoundingBox().getCenter().y, player.getZ());
         double weightedRadiation = 0.0D;
-        double totalWeight = 0.0D;
 
         for (ThermalWorldManager.RadiantPatch patch : manager.radiantPatchesNear(targetPosition)) {
             Float decay = patch.radiationDecayPerBlock();
@@ -49,12 +60,7 @@ final class ThermalRadiationSolver {
             Vec3 source = patch.closestPoint(target);
             Vec3 ray = target.subtract(source);
             double distance = ray.length();
-            if (distance <= 0.001D) {
-                continue;
-            }
-            float remaining = Math.max(0.0F,
-                    Math.abs(patch.radiationTemperature()) - decay * (float) distance);
-            if (remaining < MINIMUM_CONTRIBUTION) {
+            if (distance <= 0.001D || distance > MAX_DISTANCE) {
                 continue;
             }
             Vec3 direction = ray.scale(1.0D / distance);
@@ -74,16 +80,9 @@ final class ThermalRadiationSolver {
             if (visible == null || !visible) {
                 continue;
             }
-            float radiatedTemperature = Math.copySign(remaining, patch.radiationTemperature());
-            double weight = patch.area() * cosine / Math.max(1.0D, distance * distance);
-            weightedRadiation += weight * radiatedTemperature;
-            totalWeight += weight;
+            weightedRadiation += patch.radiationTemperature() * viewFactor(distance, patch.area(), cosine);
         }
-        // Radiation temperatures are signed offsets from the natural background, just like the
-        // air field. Saturate the radiation contribution independently before adding it to air.
-        // Blending each source toward the already-heated air would make a positive radiant source
-        // become a cooler whenever Tair exceeded Tr, which reverses the configured source sign.
-        double effective = airTemperature + weightedRadiation / (1.0D + totalWeight);
+        double effective = airTemperature + weightedRadiation;
         return Double.isFinite(effective) ? (float) effective : airTemperature;
     }
 

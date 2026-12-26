@@ -46,6 +46,7 @@ public final class ClientThermalState {
     }
 
     public static void clear() {
+        CropAir.receive(CropAir.EMPTY);
         airTemperature = 0.0F;
         radiationOffset = 0.0F;
         effectiveOffset = 0.0F;

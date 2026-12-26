@@ -2,6 +2,14 @@ package first.wildfires.mixin.sacombat.client;
 
 import first.wildfires.compat.sacombat.LeatherBackpackGuiTint;
 import net.minecraft.world.item.ItemStack;
+import com.ogaba.sa_survival.item.backpack.BackpackResolver;
+import com.ogaba.sa_survival.item.backpack.BackpackItem;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.world.entity.player.Player;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import com.llamalad7.mixinextras.sugar.Local;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -35,5 +43,41 @@ public abstract class BackpackGuiTintMixin {
         if (tint != -1) {
             cir.setReturnValue(tint);
         }
+    }
+
+    @Unique private static java.lang.ref.WeakReference<ItemStack> wildfires$shown;
+
+    @Inject(method = "createRenderSnapshot", at = @At("HEAD"), remap = false)
+    private static void wildfires$refreshPanel(InventoryScreen screen, Player player,
+                                               CallbackInfoReturnable<?> cir) {
+        BackpackResolver.invalidate(player);
+        wildfires$shown = new java.lang.ref.WeakReference<>(BackpackResolver.resolveEquipped(player).stack());
+    }
+
+    @Inject(method = "onMouseClick", at = @At("HEAD"), cancellable = true, remap = false)
+    private static void wildfires$rejectStalePanel(
+            net.minecraftforge.client.event.ScreenEvent.MouseButtonPressed.Pre event, CallbackInfo ci) {
+        if (!(event.getScreen() instanceof InventoryScreen screen) || wildfires$shown == null
+                || screen.getRecipeBookComponent().isVisible()) return;
+        double x = event.getMouseX() - screen.getGuiLeft();
+        double y = event.getMouseY() - screen.getGuiTop();
+        if (x < -134 || x >= -3 || y < 0 || y >= 101) return;
+        Player player = net.minecraft.client.Minecraft.getInstance().player;
+        if (player == null) return;
+        BackpackResolver.invalidate(player);
+        if (wildfires$shown.get() != BackpackResolver.resolveEquipped(player).stack()) {
+            event.setCanceled(true);
+            ci.cancel();
+        }
+    }
+
+    @ModifyArg(method = "drawBackpackTitles", at = @At(value = "INVOKE",
+            target = "Lcom/ogaba/sa_survival/client/BackpackInventoryPanelOverlay;drawPanelLabel(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIII)V"),
+            index = 2, remap = false)
+    private static String wildfires$bagTitle(String title, @Local(argsOnly = true) ItemStack bag) {
+        if (!(bag.getItem() instanceof BackpackItem item)) return title;
+        var font = net.minecraft.client.Minecraft.getInstance().font;
+        String suffix = " [" + item.getSlotCount(bag) + "]";
+        return font.plainSubstrByWidth(bag.getHoverName().getString(), 105 - font.width(suffix)) + suffix;
     }
 }

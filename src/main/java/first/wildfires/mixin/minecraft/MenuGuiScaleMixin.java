@@ -1,5 +1,6 @@
 package first.wildfires.mixin.minecraft;
 
+import com.mojang.blaze3d.platform.DisplayData;
 import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Overlay;
@@ -24,6 +25,16 @@ public abstract class MenuGuiScaleMixin {
     @Shadow private Overlay overlay;
 
     @Unique private double wildfires$unrestrictedGuiScale = Double.NaN;
+
+    // Clear the saved F11 state before Minecraft creates the window and checks
+    // the fullscreen option. Subsequent in-game toggles are left alone.
+    @ModifyArg(method = "<init>", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/VirtualScreen;newWindow(Lcom/mojang/blaze3d/platform/DisplayData;Ljava/lang/String;Ljava/lang/String;)Lcom/mojang/blaze3d/platform/Window;"), index = 0)
+    private DisplayData wildfires$startWindowed(DisplayData display) {
+        Minecraft.getInstance().options.fullscreen().set(false);
+        return new DisplayData(Math.min(display.width, 1280), Math.min(display.height, 720),
+                display.fullscreenWidth, display.fullscreenHeight, false);
+    }
 
     @ModifyArg(method = "resizeDisplay", at = @At(value = "INVOKE",
             target = "Lcom/mojang/blaze3d/platform/Window;setGuiScale(D)V"), index = 0)
@@ -73,23 +84,31 @@ public abstract class MenuGuiScaleMixin {
         if (screen instanceof TitleScreen
                 || type.equals("dev.fallingcloud.slate.menu.client.title.SlateTitleScreen")
                 || type.equals("dev.fallingcloud.slate.menu.client.overhaul.title.OverhaulTitleScreen")) {
-            return Math.max(3, Math.min(4, (int) guiScale));
+            // Slate's title art and buttons use a 640 x 400 canvas at 4x on 2560 x 1600.
+            // Fit both axes continuously; integer steps squeeze the footer on short windows.
+            return wildfires$fitGuiScale(4.0, window.getWidth(), window.getHeight(), 640, 400);
         }
         if (screen instanceof CreateWorldScreen
                 || type.equals("dev.fallingcloud.slate.menu.client.overhaul.create.OverhaulCreateWorldScreen")) {
             return wildfires$fitGuiScale(guiScale, window.getWidth(), window.getHeight(), 632, 408);
         }
+        if (type.equals("dev.fallingcloud.slate.menu.client.servers.SlateServersScreen")
+                || type.equals("dev.fallingcloud.slate.menu.client.overhaul.play.OverhaulPlayScreen")) {
+            // The centered quick-connect field is 548 wide and shifted 34 units left.
+            return wildfires$fitGuiScale(guiScale, window.getWidth(), window.getHeight(), 640, 400);
+        }
         if (screen instanceof PauseScreen
                 || type.equals("dev.fallingcloud.slate.menu.client.pause.SlatePauseScreen")
                 || type.equals("dev.fallingcloud.slate.menu.client.overhaul.pause.OverhaulPauseScreen")) {
-            return wildfires$fitGuiScale(guiScale, window.getWidth(), window.getHeight(), 448, 376);
+            return wildfires$fitGuiScale(guiScale, window.getWidth(), window.getHeight(), 640, 376);
         }
         return otherScreenScale;
     }
 
     @Unique
-    private static int wildfires$fitGuiScale(double guiScale, int width, int height, int layoutWidth, int layoutHeight) {
-        int largestFitting = Math.min(width / layoutWidth, height / layoutHeight);
-        return Math.max(2, Math.min(4, Math.min((int) guiScale, largestFitting)));
+    private static double wildfires$fitGuiScale(double guiScale, int width, int height, int layoutWidth, int layoutHeight) {
+        if (width <= 0 || height <= 0) return guiScale;
+        double fit = Math.min((double) width / layoutWidth, (double) height / layoutHeight);
+        return Math.min(fit, Math.min(4.0, guiScale));
     }
 }

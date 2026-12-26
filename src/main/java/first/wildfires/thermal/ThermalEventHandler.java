@@ -30,6 +30,8 @@ public final class ThermalEventHandler {
     private static final float SYNC_THRESHOLD = 0.1F;
     private static final Map<UUID, ThermalWorldManager.ThermalSample> LAST_SENT = new HashMap<>();
 
+    private static final Map<UUID, CropAir> LAST_CROPS = new HashMap<>();
+
     private ThermalEventHandler() {
     }
 
@@ -48,17 +50,20 @@ public final class ThermalEventHandler {
         }
         ThermalWorldManager.ThermalSample sample = ThermalFieldManager.sample(player);
         ThermalWorldManager.ThermalSample previous = LAST_SENT.get(player.getUUID());
-        if (previous == null || changed(previous, sample)) {
+        CropAir crops = CropAir.nearby(player);
+        if (previous == null || changed(previous, sample) || !crops.equals(LAST_CROPS.get(player.getUUID()))) {
+            LAST_CROPS.put(player.getUUID(), crops);
             LAST_SENT.put(player.getUUID(), sample);
             NetworkPacketRegister.Instance.send(PacketDistributor.PLAYER.with(() -> player),
                     new ThermalOffsetSyncPacket(sample.airTemperature(), sample.radiationOffset(),
-                            sample.effectiveTemperature()));
+                            sample.effectiveTemperature(), crops));
         }
     }
 
     @SubscribeEvent
     public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
         LAST_SENT.remove(event.getEntity().getUUID());
+        LAST_CROPS.remove(event.getEntity().getUUID());
         if (event.getEntity() instanceof ServerPlayer player) {
             ThermalWorldManager.get(player.serverLevel()).removePlayer(player);
         }

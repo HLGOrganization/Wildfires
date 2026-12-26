@@ -1187,7 +1187,7 @@ public final class ThermalWorldManager {
             if (decay == null) {
                 continue;
             }
-            double naturalRange = Math.abs(patch.radiationTemperature()) / decay;
+            double naturalRange = ThermalRadiationSolver.MAX_DISTANCE;
             double patchExtent = Math.sqrt(patch.area()) * 0.5D;
             double queryRange = naturalRange + patchExtent + 1.0D;
             if (patch.distanceToSqr(targetCenter) <= queryRange * queryRange) {
@@ -1345,6 +1345,7 @@ public final class ThermalWorldManager {
         boolean radiates = radiationTemperature != null && Math.abs(radiationTemperature) >= 0.1F;
         List<ThermalFace> faces = new ArrayList<>();
         if (active && (heatsAir || radiates)) {
+            boolean firepit = radiates && usesFirepitDecay(state);
             for (Direction direction : DIRECTIONS) {
                 BlockPos target = position.relative(direction);
                 if (!isLoadedAirMedium(target)) {
@@ -1352,7 +1353,7 @@ public final class ThermalWorldManager {
                 }
                 ThermalFace face = new ThermalFace(position.immutable(), target.immutable(), direction,
                         surfaceTemperature, definition.faceHeatingRate(), radiationTemperature,
-                        definition.radiationDecayPerBlock(), 1.0F);
+                        definition.radiationDecayPerBlock(), 1.0F, firepit);
                 faces.add(face);
                 if (heatsAir) {
                     heatingFacesByTarget.computeIfAbsent(target.asLong(), ignored -> new ArrayList<>()).add(face);
@@ -1392,7 +1393,9 @@ public final class ThermalWorldManager {
                     ThermalSourceRegistry.resolve(level, record.position(), state);
             boolean active = resolved != null && resolved.active();
             float temperature = resolved == null ? 0.0F : resolved.surfaceTemperature();
-            if (active != record.active() || Math.abs(temperature - record.surfaceTemperature()) >= WAKE_THRESHOLD) {
+            if (active != record.active()
+                    || (resolved != null && !resolved.definition().equals(record.definition()))
+                    || Math.abs(temperature - record.surfaceTemperature()) >= WAKE_THRESHOLD) {
                 changed.add(record.position());
             }
         }
@@ -1711,13 +1714,30 @@ public final class ThermalWorldManager {
     public record ThermalSample(float airTemperature, float radiationOffset, float effectiveTemperature) {
     }
 
+    private static boolean usesFirepitDecay(BlockState state) {
+        var key = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        return "tfc".equals(key.getNamespace()) && switch (key.getPath()) {
+            case "firepit", "pot", "grill" -> true;
+            default -> false;
+        };
+    }
+
     public record ThermalFace(BlockPos source, BlockPos target, Direction direction, float surfaceTemperature,
                               float faceHeatingRate, @Nullable Float radiationTemperature,
-                              @Nullable Float radiationDecayPerBlock, float area) {
+                              @Nullable Float radiationDecayPerBlock, float area, boolean firepitDecay) {
+        public ThermalFace(BlockPos source, BlockPos target, Direction direction, float surfaceTemperature,
+                           float faceHeatingRate, Float radiationTemperature, Float radiationDecayPerBlock, float area) {
+            this(source, target, direction, surfaceTemperature, faceHeatingRate, radiationTemperature,
+                    radiationDecayPerBlock, area, false);
+        }
     }
 
     public record RadiantPatch(Vec3 center, Direction direction, float radiationTemperature,
-                               Float radiationDecayPerBlock, float area, long identity, AABB bounds) {
+                               Float radiationDecayPerBlock, float area, long identity, AABB bounds, boolean firepitDecay) {
+        public RadiantPatch(Vec3 center, Direction direction, float radiationTemperature,
+                            Float radiationDecayPerBlock, float area, long identity, AABB bounds) {
+            this(center, direction, radiationTemperature, radiationDecayPerBlock, area, identity, bounds, false);
+        }
 
         public Vec3 closestPoint(Vec3 point) {
             return new Vec3(clamp(point.x, bounds.minX, bounds.maxX),
@@ -1834,14 +1854,14 @@ public final class ThermalWorldManager {
                 Vec3 center = new Vec3(x / area, y / area, z / area);
                 RadiantPatch patch = new RadiantPatch(center, first.direction(), first.radiationTemperature(),
                         first.radiationDecayPerBlock(), area, identity,
-                        new AABB(minX, minY, minZ, maxX, maxY, maxZ));
+                        new AABB(minX, minY, minZ, maxX, maxY, maxZ), first.firepitDecay());
                 long indexSection = SectionPos.asLong(
                         SectionPos.blockToSectionCoord((int) Math.floor(center.x)),
                         SectionPos.blockToSectionCoord((int) Math.floor(center.y)),
                         SectionPos.blockToSectionCoord((int) Math.floor(center.z)));
                 radiantPatchesBySection.computeIfAbsent(indexSection, ignored -> new ArrayList<>()).add(patch);
                 maximumLoadedRadiationRange = Math.max(maximumLoadedRadiationRange,
-                        Math.abs(first.radiationTemperature()) / first.radiationDecayPerBlock());
+                        ThermalRadiationSolver.MAX_DISTANCE);
             });
         }
         for (Map.Entry<Long, List<RadiantPatch>> entry : radiantPatchesBySection.entrySet()) {
@@ -1851,7 +1871,7 @@ public final class ThermalWorldManager {
     }
 
     private MergeKey mergeKey(ThermalFace face) {
-        return new MergeKey(face.direction(), facePlane(face),
+        return new MergeKey(face.direction(), facePlane(face), face.firepitDecay(),
                 face.radiationTemperature() == null ? 0 : Float.floatToIntBits(face.radiationTemperature()),
                 face.radiationDecayPerBlock() == null ? 0 : Float.floatToIntBits(face.radiationDecayPerBlock()));
     }
@@ -1887,7 +1907,7 @@ public final class ThermalWorldManager {
                 face.direction().getStepY() * 0.501D, face.direction().getStepZ() * 0.501D);
     }
 
-    private record MergeKey(Direction direction, int plane, int radiationTemperatureBits, int decayBits) {
+    private record MergeKey(Direction direction, int plane, boolean firepitDecay, int radiationTemperatureBits, int decayBits) {
     }
 
     private static final class PatchMergeGroup implements GreedyPatchMerger.CellStore<ThermalFace> {

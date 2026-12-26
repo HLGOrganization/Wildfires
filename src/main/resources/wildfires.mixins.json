@@ -6,6 +6,7 @@
   "refmap": "wildfires.refmap.json",
   "plugin": "first.wildfires.mixin.WildfiresMixinPlugin",
   "mixins": [
+    "spawn.AnimalVariantRandomMixin",
     "create.PotatoProjectileAmmoMixin",
     "create.WeedSeedCannonSpreadMixin",
     "tfc.MoldLikeAlloyTargetMixin",
@@ -25,6 +26,8 @@
     "tfc.GiantCanHeatingRecipeMixin",
     "firmalife.ClimateStationHeatingMixin",
     "firmalife.ModernLifeGreenhouseTemperatureMixin",
+    "firmalife.GreenhouseCropGrowthMixin",
+    "firmalife.GreenhousePlanterGrowthMixin",
     "tfc.GreenhouseClimateMixin",
     "aquaculture.FishDataMixin",
     "create.AllGuiTexturesAccessor",
@@ -115,12 +118,16 @@
     "legendarysurvivaloverhaul.RenderHealthGuiMixin",
     "legendarysurvivaloverhaul.RenderTemperatureGuiMixin",
     "legendarysurvivaloverhaul.BlockModifierMixin",
+    "legendarysurvivaloverhaul.HeaterGreenhouseMixin",
     "legendarysurvivaloverhaul.ResistanceAttributeModifierMixin",
     "legendarysurvivaloverhaul.TemperatureEnumAccessor",
     "legendarysurvivaloverhaul.TemperatureUtilInternalMixin",
     "legendarysurvivaloverhaul.ThermometerItemMixin",
     "legendarysurvivaloverhaul.WetnessCapabilityMixin",
+    "legendarysurvivaloverhaul.WetRecoveryMixin",
     "minecraft.ChunkGeneratorMixin",
+    "minecraft.FurledCandidateMixin",
+    "minecraft.MapChunkAccess",
     "minecraft.BlockEntityTypeAccessor",
     /*
      * 石英芽滴水 + 有条件生长，追加 2026-10-20（老大原话：给这几个石英芽加滴水石锥同样的滴水效果、
@@ -380,6 +387,8 @@
      * does nothing when that mod is absent.
      */
     "simplytents.TentCellarPreservationMixin",
+    "simplytents.TentPackingMixin",
+    "simplytents.TentBedMixin",
     /*
      * Outbound network guards, added 2026-10-04.
      *
@@ -435,6 +444,9 @@
     "tfccc.MoldBlockInventoryMixin"
   ],
   "client": [
+    "jei.SlateTaskTipMixin",
+    "jei.SlateTaskRowMixin",
+    "minecraft.PlayerSkinOverlayMixin",
     "tfc.JadeSupportMixin",
     "tfc.SupportChangeMixin",
     "client.EncumbranceFovMixin",
@@ -456,12 +468,13 @@
     "sacombat.BackpackTitleColorInvoker",
     "curios.SPacketSyncCuriosMixin",
     "curios.SPacketSyncStackMixin",
-    "embeddium.BlockOcclusionCacheMixin",
-    "embeddium.BlockRenderContextMixin",
-    "embeddium.BlockRendererMixin",
     "firmalife.SimpleItemRecipeCategoryMixin",
     "firmalife.TemperatureDisplayMixin",
     "irons_spellbooks.ArcaneAnvilRecipeMakerMixin",
+    "jade.FungiHarvestMixin",
+    "jade.ActualCropGrowthMixin",
+    "jade.TfeCropPercentMixin",
+    "jei.NameFirstSearchMixin",
     "jade.StatusEffectsProviderMixin",
     "jei.ListElementInfoMixin",
     "jei.DieCastingPaginationMixin",
@@ -476,7 +489,6 @@
     "minecraft.CompositeRenderableMeshMixin",
     "minecraft.CreativeModeTabMixin",
     "minecraft.CreativeModeInventoryScreenMixin",
-    "minecraft.BlockShouldRenderFaceMixin",
     "minecraft.EffectRenderingInventoryScreenMixin",
     "minecraft.ContainerScreenOriginAccessor",
     "minecraft.ScreenTextAccessor",

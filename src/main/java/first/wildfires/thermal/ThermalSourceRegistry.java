@@ -26,6 +26,8 @@ import java.util.stream.Collectors;
 
 /** Unified thermal-source definitions keyed by exact blocks, block tags, and optional state properties. */
 public final class ThermalSourceRegistry {
+    private static final net.minecraft.resources.ResourceLocation STOVE =
+            new net.minecraft.resources.ResourceLocation("legendarysurvivaloverhaul", "heater");
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final float UNUSUAL_RADIATION_RANGE = 64.0F;
@@ -175,6 +177,14 @@ public final class ThermalSourceRegistry {
         }
         float configured = definition.surfaceTemperature();
         BlockEntity blockEntity = level.getBlockEntity(position);
+        if (definition.radiates() && STOVE.equals(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(state.getBlock()))) {
+            float fuel = blockEntity == null ? 0F : blockEntity.getPersistentData()
+                    .getFloat(first.wildfires.compat.firmalife.GreenhouseHeating.STOVE_FUEL_TEMP);
+            float radiation = ThermalRadiationSolver.fuelRadiation(fuel);
+            var stove = new ThermalSourceDefinition(configured, definition.faceHeatingRate(),
+                    radiation, definition.radiationDecayPerBlock());
+            return new ResolvedThermalSource(stove, true, configured, true);
+        }
         if (blockEntity instanceof ThermalSourceStateProvider provider) {
             if (!provider.isThermalSourceActive()) {
                 return new ResolvedThermalSource(definition, false, 0.0F, true);
@@ -292,7 +302,7 @@ public final class ThermalSourceRegistry {
         }
 
         public float maximumNaturalRadiationRange() {
-            return radiates() ? Math.abs(radiationTemperature) / radiationDecayPerBlock : 0.0F;
+            return radiates() ? ThermalRadiationSolver.MAX_DISTANCE : 0.0F;
         }
     }
 }

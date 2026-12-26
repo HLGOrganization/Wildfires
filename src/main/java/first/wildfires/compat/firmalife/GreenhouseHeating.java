@@ -20,6 +20,9 @@ import java.util.WeakHashMap;
 @Mod.EventBusSubscriber(modid = "wildfires")
 public final class GreenhouseHeating {
     private static final net.minecraft.resources.ResourceLocation HEATER_ID = new net.minecraft.resources.ResourceLocation("immersiveengineering", "furnace_heater");
+    private static final net.minecraft.resources.ResourceLocation STOVE_ID =
+            new net.minecraft.resources.ResourceLocation("legendarysurvivaloverhaul", "heater");
+    public static final String STOVE_FUEL_TEMP = "WildfiresStoveFuelTemperature";
     static final float DEGREES_PER_HEATER = 2.5F;
     private static final Map<ServerLevel, Rooms> LEVELS = new WeakHashMap<>();
 
@@ -69,19 +72,19 @@ public final class GreenhouseHeating {
     }
 
     public static float bonus(ServerLevel level, BlockPos pos) {
-        int count = 0;
+        float heat = 0;
         for (Room room : roomsAt(level, pos)) {
             if (room.positions.contains(pos) && room.usable(level)) {
-                count = Math.max(count, room.runningCount(level));
+                heat = Math.max(heat, room.runningBonus(level));
             }
         }
-        return count * DEGREES_PER_HEATER;
+        return heat;
     }
 
     public static float stationBonus(ServerLevel level, BlockPos station) {
         Rooms rooms = level.getServer().isSameThread() ? LEVELS.get(level) : null;
         Room room = rooms == null ? null : rooms.stations.get(station);
-        return room == null || !room.usable(level) ? 0 : room.runningCount(level) * DEGREES_PER_HEATER;
+        return room == null || !room.usable(level) ? 0 : room.runningBonus(level);
     }
 
     private static Set<Room> roomsAt(ServerLevel level, BlockPos pos) {
@@ -107,9 +110,17 @@ public final class GreenhouseHeating {
         if (event.getLevel() instanceof ServerLevel level) LEVELS.remove(level);
     }
 
-    static boolean isLoadedHeater(ServerLevel level, BlockPos pos) {
+    static float loadedHeat(ServerLevel level, BlockPos pos) {
         var loaded = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
-        return loaded != null && loaded.getBlockState(pos).is(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getValue(HEATER_ID));
+        if (loaded == null) return 0;
+        var state = loaded.getBlockState(pos);
+        var id = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(state.getBlock());
+        if (HEATER_ID.equals(id)) return DEGREES_PER_HEATER;
+        if (!STOVE_ID.equals(id) || !state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)) return 0;
+        BlockEntity stove = loaded.getBlockEntity(pos);
+        if (stove == null) return 0;
+        float temperature = stove.getPersistentData().getFloat(STOVE_FUEL_TEMP);
+        return temperature > 0 && Float.isFinite(temperature) ? temperature / 100F : DEGREES_PER_HEATER;
     }
 
     private static long chunk(BlockPos pos) {
@@ -154,19 +165,16 @@ public final class GreenhouseHeating {
             return level.getBlockState(station).is(stationBlock);
         }
 
-        int runningCount(ServerLevel level) {
+        float runningBonus(ServerLevel level) {
             long now = level.getGameTime();
             if (now != lastPrune) {
-                active.entrySet().removeIf(e -> e.getValue() < now - 1 || e.getValue() > now
-                        || !level.getBlockState(e.getKey()).is(heaterBlock()));
+                active.entrySet().removeIf(e -> e.getValue() < now - 1 || e.getValue() > now);
                 lastPrune = now;
             }
-            return active.size();
+            float heat = 0;
+            for (BlockPos pos : active.keySet()) heat += loadedHeat(level, pos);
+            return heat;
         }
 
-        private static Block heaterBlock() {
-            return net.minecraftforge.registries.ForgeRegistries.BLOCKS.getValue(
-                    HEATER_ID);
-        }
     }
 }

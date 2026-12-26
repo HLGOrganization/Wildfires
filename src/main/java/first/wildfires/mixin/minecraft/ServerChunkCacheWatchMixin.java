@@ -9,7 +9,8 @@ import net.minecraft.world.level.chunk.ChunkStatus;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Coerce;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 /**
  * <h2>服务端线程上"等区块"这件事，至少要留下名字</h2>
@@ -24,14 +25,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * <b>它只报告，不改变行为</b>——后面那句 {@code join} 仍然需要这个区块，
  * 在这里拒绝等待只会把阻塞挪到 {@code join} 上（那里没有任务泵，等不到任何东西），
  * 抛异常则会把调用方直接打死：都不如让等待照原样结束，然后把"谁在等、等了多久、等的是哪一块"写清楚。
- * <p>
- * <b>为什么参数表这么写：</b>被重定向的调用 {@code mainThreadProcessor.managedBlock(isDone)} 是
- * 实例调用，所以处理器的第一个参数是接收者。接收者在字节码里的类型是
- * {@code ServerChunkCache$MainThreadExecutor}，它是包私有的、也没自己声明 {@code managedBlock}
- * （那是从 {@code BlockableEventLoop} 继承来的），而 Mixin 的强制转换规则要求处理器参数写成一个
- * <b>公开的父类型</b>并带上 {@code @Coerce}：这里就用 {@code BlockableEventLoop<Runnable>}，
- * 正是 {@code managedBlock} 的声明处。后面四个参数按 {@code @Redirect} 的老规矩接上被注入方法
- * （{@code ServerChunkCache#getChunk}）自己的参数，用来把日志写到具体区块上。
+ * The operation may already be redirected by a chunk scheduler. Call that
+ * operation exactly once and let its exceptions propagate without interference.
  * @see first.wildfires.compat.minecraft.SynchronousChunkLoadWatcher
  */
 @Mixin(ServerChunkCache.class)
@@ -43,7 +38,7 @@ public class ServerChunkCacheWatchMixin {
      * {@code require = 0}：这是诊断用的观察者，注入点找不到（比如以后原版改了这段实现）时应该安静地
      * 不生效，而不是让游戏起不来。
      */
-    @Redirect(
+    @WrapOperation(
             method = "getChunk(IILnet/minecraft/world/level/chunk/ChunkStatus;Z)Lnet/minecraft/world/level/chunk/ChunkAccess;",
             at = @At(
                     value = "INVOKE",
@@ -52,13 +47,13 @@ public class ServerChunkCacheWatchMixin {
             require = 0
     )
     private void wildfires$timeTheWaitForTheChunk(@Coerce BlockableEventLoop<Runnable> executor,
-            BooleanSupplier isDone, int x, int z, ChunkStatus status, boolean requireChunk) {
+            BooleanSupplier isDone, Operation<Void> original, int x, int z, ChunkStatus status, boolean requireChunk) {
         if (isDone.getAsBoolean() || !MapChunkLoadConfig.watcherEnabled()) {
-            executor.managedBlock(isDone);
+            original.call(executor, isDone);
             return;
         }
         long started = System.nanoTime();
-        executor.managedBlock(isDone);
+        original.call(executor, isDone);
         SynchronousChunkLoadWatcher.report(x, z, status, requireChunk, System.nanoTime() - started);
     }
 }

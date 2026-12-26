@@ -2,7 +2,15 @@ package first.wildfires.mixin.minecraft;
 
 import net.dries007.tfc.common.capabilities.heat.HeatCapability;
 import net.dries007.tfc.common.capabilities.heat.IHeat;
+import com.ogaba.sa_survival.item.backpack.BackpackResolver;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.Slot;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -91,5 +99,128 @@ public abstract class AbstractContainerMenuMixin {
             return false;
         }
         return Math.abs(currentHeat.getTemperature() - lastHeat.getTemperature()) >= WILDFIRES$SYNC_TEMPERATURE_STEP;
+    }
+
+    // Slot IDs are menu indices, not offsets into the currently scrolled panel.
+    @Unique private int wildfires$bagOrigin = -1;
+    @Unique private ItemStack wildfires$bagCursor = ItemStack.EMPTY;
+    @Unique private boolean wildfires$bagPlacing;
+    @Unique private int wildfires$bagBefore;
+    @Unique private ItemStack wildfires$shiftStack = ItemStack.EMPTY;
+    @Unique private int[] wildfires$shiftCounts;
+
+    // InventoryMenu may auto-equip armor or an offhand item before trying 9..44.
+    @Unique
+    private static int wildfires$countInSlot(AbstractContainerMenu menu, int slot, ItemStack source) {
+        ItemStack target = menu.getSlot(slot).getItem();
+        return ItemStack.isSameItem(target, source) ? target.getCount() : 0;
+    }
+
+    @Inject(method = "clicked", at = @At("HEAD"), cancellable = true)
+    private void wildfires$beforeBagClick(int index, int button, ClickType type, Player player, CallbackInfo ci) {
+        AbstractContainerMenu menu = (AbstractContainerMenu) (Object) this;
+        if (menu != player.inventoryMenu) return;
+        if (index >= 46 && index < menu.slots.size() && menu.getSlot(index).getClass().getName()
+                .equals("com.ogaba.sa_survival.menu.InventoryBackpackSlot")) {
+            // Never let a click on an old panel fall through to another bag.
+            ItemStack previous = BackpackResolver.resolveEquipped(player).stack();
+            BackpackResolver.invalidate(player);
+            ItemStack equipped = BackpackResolver.resolveEquipped(player).stack();
+            if (equipped.isEmpty() || previous != equipped || !menu.getSlot(index).isActive()) {
+                wildfires$bagOrigin = -1;
+                wildfires$bagCursor = ItemStack.EMPTY;
+                wildfires$shiftStack = ItemStack.EMPTY;
+                ci.cancel();
+                if (player instanceof ServerPlayer && player.containerMenu == menu) menu.sendAllDataToRemote();
+                return;
+            }
+        }
+        if (!(player instanceof ServerPlayer server)) return;
+        ItemStack held = menu.getCarried();
+        boolean pending = wildfires$bagOrigin >= 0 && !held.isEmpty()
+                && ItemStack.matches(held, wildfires$bagCursor);
+        wildfires$bagCursor = ItemStack.EMPTY;
+        wildfires$bagOrigin = -1;
+        wildfires$shiftStack = ItemStack.EMPTY;
+        if (type == ClickType.QUICK_MOVE && index >= 46 && index < menu.slots.size()
+                && server.containerMenu == menu && !server.isSpectator() && held.isEmpty()) {
+            Slot source = menu.getSlot(index);
+            if (!source.getClass().getName().equals("com.ogaba.sa_survival.menu.InventoryBackpackSlot")
+                    || !source.hasItem() || !source.isActive()) return;
+            wildfires$shiftStack = source.getItem().copy();
+            if (wildfires$shiftCounts == null) wildfires$shiftCounts = new int[46];
+            for (int i = 5; i <= 45; i++) {
+                wildfires$shiftCounts[i] = wildfires$countInSlot(menu, i, wildfires$shiftStack);
+            }
+            wildfires$bagOrigin = index;
+            return;
+        }
+        if (type != ClickType.PICKUP || button != 0 || server.isSpectator()) return;
+        if (index < 0 || index >= menu.slots.size()) {
+            if (pending && index == -999) {
+                com.mojang.logging.LogUtils.getLogger().info("[Wildfires/BagClick] outside drop count={}", held.getCount());
+            }
+            return;
+        }
+        Slot slot = menu.getSlot(index);
+        boolean taking = held.isEmpty() && slot.getClass().getName().equals(
+                "com.ogaba.sa_survival.menu.InventoryBackpackSlot");
+        if (!taking && !(pending && slot.container == server.getInventory())) return;
+        wildfires$bagOrigin = index;
+        wildfires$bagPlacing = !taking;
+        wildfires$bagBefore = slot.getItem().getCount() + held.getCount();
+    }
+
+    @Inject(method = "clicked", at = @At("RETURN"))
+    private void wildfires$afterBagClick(int index, int button, ClickType type, Player player, CallbackInfo ci) {
+        if (wildfires$bagOrigin < 0 || wildfires$bagOrigin != index || !(player instanceof ServerPlayer server)) return;
+        AbstractContainerMenu menu = (AbstractContainerMenu) (Object) this;
+        wildfires$bagOrigin = -1;
+        if (menu != server.inventoryMenu || menu != server.containerMenu || index >= menu.slots.size()) return;
+        if (type == ClickType.QUICK_MOVE && !wildfires$shiftStack.isEmpty()) {
+            ItemStack original = wildfires$shiftStack;
+            wildfires$shiftStack = ItemStack.EMPTY;
+            Slot source = menu.getSlot(index);
+            ItemStack rest = source.getItem();
+            int gained = 0;
+            int state = menu.getStateId();
+            for (int i = 5; i <= 45; i++) {
+                int change = wildfires$countInSlot(menu, i, original) - wildfires$shiftCounts[i];
+                if (change == 0) continue;
+                gained += change;
+                server.connection.send(new ClientboundContainerSetSlotPacket(
+                        menu.containerId, state, i, menu.getSlot(i).getItem()));
+            }
+            int removed = original.getCount() - rest.getCount();
+            if (removed != gained || (!rest.isEmpty() && !ItemStack.isSameItem(original, rest))) {
+                com.mojang.logging.LogUtils.getLogger().warn(
+                        "[Wildfires/BagShift] slot={} item={} before={} remaining={} received={}",
+                        index, original.getItem(), original.getCount(), rest.getCount(), gained);
+            } else if (removed > 0 && !rest.isEmpty() && source.isActive()) {
+                // Partial moves mutate the live stack. SlotItemHandler.setChanged()
+                // only touches a dummy container. Use the handler setter to save NBT.
+                source.set(rest.copy());
+            }
+            server.connection.send(new ClientboundContainerSetSlotPacket(
+                    menu.containerId, state, index, source.getItem()));
+            return;
+        }
+        ItemStack actual = menu.getSlot(index).getItem();
+        ItemStack held = menu.getCarried();
+        if (actual.getCount() + held.getCount() != wildfires$bagBefore) {
+            com.mojang.logging.LogUtils.getLogger().warn(
+                    "[Wildfires/BagClick] placing={} slot={} before={} afterSlot={} afterCursor={}",
+                    wildfires$bagPlacing, index, wildfires$bagBefore, actual.getCount(), held.getCount());
+        }
+        if (!wildfires$bagPlacing && !held.isEmpty()) {
+            wildfires$bagOrigin = index;
+            wildfires$bagCursor = held.copy();
+        }
+        // Vanilla suppresses remote updates during packet handling. Confirm the two
+        // actual values even when the client's predicted change list omitted one.
+        // Never reinsert a snapshot or run extraction a second time.
+        int state = menu.getStateId();
+        server.connection.send(new ClientboundContainerSetSlotPacket(menu.containerId, state, index, actual));
+        server.connection.send(new ClientboundContainerSetSlotPacket(-1, state, -1, held));
     }
 }
