@@ -491,6 +491,8 @@
     "minecraft.ModelMixin",
     "minecraft.NtmAscentFogRendererMixin",
     "minecraft.NtmAscentLevelRendererMixin",
+    "minecraft.RainDensityMixin",
+    "minecraft.AdvancedTooltipMixin",
     "minecraft.ReturnCapsuleCameraMixin",
     "minecraft.ReturnCapsuleEntityRendererMixin",
     "minecraft.ReturnCapsuleMinecraftMixin",
